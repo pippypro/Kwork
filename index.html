@@ -136,6 +136,11 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .f > * { font-size: 15px; color: var(--ink); }
 .f.check { flex-direction: row; align-items: center; gap: 8px; font-size: 15px; color: var(--ink); padding-top: 18px; }
 .f.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.vttl { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 4px 0 0; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--ink2); font-size: 14px; }
+.meta .od { color: #D70015; }
+.vtext { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.vtext.note { padding: 8px 12px; border-radius: 10px; }
 .sec h3 { font-size: 13px; font-weight: 600; color: var(--ink2); margin: 0 0 6px; }
 .note { background: color-mix(in srgb, #F08A00 14%, transparent); }
 .ci { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
@@ -169,6 +174,9 @@ main { padding-top: 20px; padding-bottom: 110px; }
   .tile { padding: 14px 16px; border-radius: 22px; }
 }
 .gate .tabs, .gate .btabs, .gate .top .btn, .gate .top .iconbtn, .gate .role, .gate .acct { display: none; }
+.lk { flex: 1; min-width: 0; display: flex; flex-direction: column; } .lk a { display: block; } .lk small { color: var(--ink2); font-size: 13px; overflow-wrap: anywhere; }
+.sh .by { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.acts.done { margin-top: 20px; }
 .f.wide { grid-column: 1 / -1; }
 .swatches { display: flex; gap: 12px; flex-wrap: wrap; padding: 6px 2px; }
 .swatch { width: 30px; height: 30px; border-radius: 50%; background: var(--c); flex: none; }
@@ -209,7 +217,8 @@ const STATUS = [
   { id: 'todo', name: 'Nhận việc', c: '#0071E3' },
   { id: 'doing', name: 'Đang làm', c: '#F08A00' }, { id: 'review', name: 'Chờ duyệt', c: '#8E44C9' },
   { id: 'fix', name: 'Cần sửa', c: '#D70015' }, { id: 'done', name: 'Hoàn thành', c: '#1E8E3E' }];
-const LINK_LABELS = ['Bài gốc', 'Nguồn', 'Mẫu tham khảo', 'File đã giao'];
+/* Link của task: { id, url, note }. Dữ liệu cũ có label thì hiện label như ghi chú. */
+const linkNote = l => l.note || l.label || '';
 const PLINK_GROUPS = ['Tài liệu HQ', 'File đã giao', 'Tham khảo', 'Khác'];
 const PCOLOR_NAMES = ['Xanh dương', 'Cam', 'Xanh lá', 'Tím', 'Đỏ', 'Xám'];
 const PCOLORS = ['#0071E3', '#F08A00', '#1E8E3E', '#8E44C9', '#D70015', '#6E6E73'];
@@ -225,7 +234,7 @@ const S = {
   imp: { text: '', rows: [], map: [], projectId: '', assigner: 'me' }, flash: false, expErr: false,
   auth: null, authErr: '', user: null, restore: null, restored: 0, invErr: false
 };
-const taskDefaults = () => ({ title: '', body: '', projectId: '', due: '', time: '', links: [], note: '', assigner: 'me', status: 'todo', urgent: false, spec: '', doneAt: '', comments: [], history: [] });
+const taskDefaults = () => ({ title: '', body: '', projectId: '', due: '', time: '', links: [], note: '', assigner: 'me', status: 'todo', urgent: false, doneAt: '', comments: [], history: [] });
 const projectDefaults = () => ({ name: '', color: PCOLORS[0], start: '', status: 'Đang chạy', notes: '', links: [] });
 function T(o) { const t = Object.assign({ id: uid() }, taskDefaults(), o); S.tasks.push(t); return t; }
 /* Dữ liệu mẫu: chỉ dùng khi trang không có kho dữ liệu (mở file trên máy), không bao giờ được lưu. */
@@ -237,11 +246,11 @@ function demo() {
       links: [{ id: uid(), group: 'Tài liệu HQ', name: 'Patch Notes - Update 44.2', url: 'https://example.com/patch-notes' }, { id: uid(), group: 'Tài liệu HQ', name: 'Store Update - December', url: 'https://example.com/store' }, { id: uid(), group: 'Tài liệu HQ', name: 'Special Drops - December', url: 'https://example.com/drops' }, { id: uid(), group: 'File đã giao', name: 'Thư mục asset Update 44.2', url: 'https://example.com/assets' }] },
     { id: 'pas', name: 'PUBG Asia Stars', color: '#F08A00', start: day(-20), status: 'Đang chạy', notes: '', links: [{ id: uid(), group: 'Tham khảo', name: 'PSD mẫu thumbnail', url: 'https://example.com/psd' }] },
     { id: 'canhan', name: 'Việc cá nhân', color: '#1E8E3E', start: '', status: 'Đang chạy', notes: '', links: [] }];
-  T({ title: 'Localize ảnh Update 44.2 highlight', projectId: 'u442', due: day(0), time: '17:00', assigner: 'p1', status: 'doing', links: [{ id: uid(), label: 'Bài gốc', url: 'https://example.com/highlight' }] });
+  T({ title: 'Localize ảnh Update 44.2 highlight', projectId: 'u442', due: day(0), time: '17:00', assigner: 'p1', status: 'doing', links: [{ id: uid(), note: 'Bài gốc', url: 'https://example.com/highlight' }] });
   T({ title: 'Banner bảo trì 08:30', projectId: 'u442', due: day(-1), assigner: 'p1', status: 'todo', note: 'Ghi rõ từ 07:00 đến 15:30' });
-  T({ title: 'Event banner 544x284 cổ vũ Chung Kết', projectId: 'u442', due: day(1), assigner: 'p1', status: 'todo', urgent: true, spec: '544x284, dưới 200KB', body: 'Text: Cổ vũ Việt Nam tại Chung Kết Tổng\nẢnh: 3 tuyển thủ' });
-  T({ title: 'Localize ảnh và banner bài 16 đội tuyển', projectId: 'u442', due: day(4), assigner: 'p2', status: 'todo', links: [{ id: uid(), label: 'Bài gốc', url: 'https://example.com/16-doi' }] });
-  T({ title: 'Ingame banner sự kiện web tháng 12', projectId: 'u442', due: day(6), assigner: 'p1', status: 'todo', spec: '2 cỡ như mọi khi', links: [{ id: uid(), label: 'Mẫu tham khảo', url: 'https://example.com/mau' }] });
+  T({ title: 'Event banner 544x284 cổ vũ Chung Kết', projectId: 'u442', due: day(1), assigner: 'p1', status: 'todo', urgent: true, note: '544x284, dưới 200KB', body: 'Text: Cổ vũ Việt Nam tại Chung Kết Tổng\nẢnh: 3 tuyển thủ' });
+  T({ title: 'Localize ảnh và banner bài 16 đội tuyển', projectId: 'u442', due: day(4), assigner: 'p2', status: 'todo', links: [{ id: uid(), note: 'Bài gốc', url: 'https://example.com/16-doi' }] });
+  T({ title: 'Ingame banner sự kiện web tháng 12', projectId: 'u442', due: day(6), assigner: 'p1', status: 'todo', note: '2 cỡ như mọi khi', links: [{ id: uid(), note: 'Mẫu của Hàn, làm theo bố cục này', url: 'https://example.com/mau' }] });
   T({ title: 'Thumbnail POV Team Việt Nam', projectId: 'pas', due: day(-2), assigner: 'p2', status: 'review', comments: [{ who: 'me', at: stamp(), text: 'Đã gửi bản 1, anh xem giúp.' }] });
   T({ title: 'Mẫu Quote 4 tuyển thủ', projectId: 'pas', due: day(2), assigner: 'p2', status: 'fix', body: 'Chọn mỗi người 1 câu trong video phỏng vấn.\nDùng ảnh mới trong Media Day.', comments: [{ who: 'p2', at: stamp(), text: 'Sửa giúp ngày giờ thành 18:00 nhé.' }] });
   T({ title: 'Video recap ngày 1', projectId: 'pas', due: day(9), assigner: 'p2', status: 'todo' });
@@ -249,7 +258,7 @@ function demo() {
   T({ title: 'Dọn thư mục export tháng 11', projectId: 'canhan', due: day(3), status: 'todo' });
   T({ title: 'Cập nhật glossary localize', projectId: 'canhan', status: 'todo' });
   T({ title: 'Học shortcut Figma mới', due: day(12), status: 'todo' });
-  S.templates = [{ id: 't1', kind: 'task', name: 'Event banner 544x284', data: { title: 'Event banner 544x284', body: '', note: 'Ảnh giữ dưới 200KB', spec: '544x284, dưới 200KB', urgent: false, links: [] } }];
+  S.templates = [{ id: 't1', kind: 'task', name: 'Event banner 544x284', data: { title: 'Event banner 544x284', body: '', note: '544x284, ảnh giữ dưới 200KB', urgent: false, links: [] } }];
   render();
 }
 
@@ -529,12 +538,24 @@ function viewProject(p) {
 }
 
 function sheetTask(t) {
-  const owner = me().owner, can = owner || t.assigner === S.me, dis = can ? '' : 'disabled';
+  const owner = me().owner, can = owner || t.assigner === S.me, dis = can ? '' : 'disabled', edit = can && S.sheet.edit;
   let acts = '';
   if (owner && (t.status === 'todo' || t.status === 'fix')) acts = `<button class="btn" data-act="setst" data-st="doing">Bắt đầu làm</button>`;
   else if (owner && t.status === 'doing') acts = `<button class="btn" data-act="setst" data-st="${t.assigner === 'me' ? 'done' : 'review'}">${t.assigner === 'me' ? 'Hoàn thành' : 'Gửi duyệt'}</button>`;
   else if (!owner && t.assigner === S.me && t.status === 'review') acts = `<button class="btn" data-act="setst" data-st="done">Duyệt hoàn thành</button><button class="btn ghost" data-act="setst" data-st="fix">Yêu cầu sửa</button>`;
-  return `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button>${stTag(t.status)}<span class="spacer"></span>${can ? `<button class="linkbtn" data-act="savetpl">${S.flash ? 'Đã lưu mẫu' : 'Lưu làm mẫu'}</button><button class="linkbtn danger" data-act="del">Xoá</button>` : ''}</div>
+  const head = `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button>${stTag(t.status)}${t.assigner !== S.me ? `<small class="sub by">${esc(person(t.assigner).name)} giao</small>` : ''}<span class="spacer"></span>${edit ? `<button class="linkbtn" data-act="savetpl">${S.flash ? 'Đã lưu mẫu' : 'Lưu làm mẫu'}</button><button class="linkbtn danger" data-act="del">Xoá</button>` : can ? '<button class="linkbtn" data-act="edittask">Sửa</button>' : ''}</div>`;
+  const talk = `<section class="sec"><h3>Trao đổi</h3>${t.comments.map(c => `<div class="cmt"><b>${esc(person(c.who).name)}</b> <small>${esc(c.at)}</small><p>${esc(c.text)}</p></div>`).join('')}
+      <div class="addrow"><input type="text" id="cm-text" placeholder="Viết trao đổi" aria-label="Viết trao đổi"><button class="btn ghost" data-act="addcmt">Gửi</button></div></section>
+    ${t.history.length ? `<section class="sec"><h3>Lịch sử</h3><div class="hist">${t.history.map(h => `<div>${esc(h.at)} · ${esc(person(h.who).name)} · ${esc(h.text)}</div>`).join('')}</div></section>` : ''}`;
+  if (!edit) { const p = proj(t.projectId), due = dueLabel(t); return `${head}
+    <h2 class="vttl">${esc(t.title)}</h2>
+    ${p || due || t.urgent ? `<div class="meta">${p ? `<span><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}</span>` : ''}${due ? `<span class="${overdue(t) ? 'od' : ''}">${due}</span>` : ''}${t.urgent ? '<span class="tag" style="--c:#D70015">Gấp</span>' : ''}</div>` : ''}
+    ${acts ? `<div class="acts">${acts}</div>` : ''}
+    ${t.body ? `<section class="sec"><h3>Nội dung</h3><p class="vtext">${esc(t.body)}</p></section>` : ''}
+    ${t.note ? `<section class="sec"><h3>Lưu ý</h3><p class="vtext note">${esc(t.note)}</p></section>` : ''}
+    ${t.links.length ? `<section class="sec"><h3>Link</h3>${t.links.map(l => `<div class="lrow"><div class="lk"><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url)}</a>${linkNote(l) ? `<small>${esc(linkNote(l))}</small>` : ''}</div></div>`).join('')}</section>` : ''}
+    ${talk}`; }
+  return `${head}
     <input type="text" class="ttl" data-f="title" value="${esc(t.title)}" placeholder="Tên task" aria-label="Tên task" ${dis}>
     ${tplSelect('task', can && !t.title.trim())}
     ${acts ? `<div class="acts">${acts}</div>` : ''}
@@ -543,19 +564,15 @@ function sheetTask(t) {
       <label class="f">Project<select data-f="projectId" ${dis}>${opts(S.projects.map(p => [p.id, p.name]), S.newProj ? '' : t.projectId, 'Không thuộc project')}<option value="__new" ${S.newProj ? 'selected' : ''}>+ Project mới</option></select></label>
       <label class="f">Hạn<input type="date" data-f="due" value="${esc(t.due)}" ${dis}></label>
       <label class="f">Giờ<input type="time" data-f="time" value="${esc(t.time)}" ${dis}></label>
-      <label class="f">Người giao${owner ? `<select data-f="assigner">${opts(S.people.map(p => [p.id, p.name]), S.newPerson ? '' : t.assigner)}<option value="__new" ${S.newPerson ? 'selected' : ''}>+ Người giao mới</option></select>` : `<input type="text" value="${esc(person(t.assigner).name)}" disabled>`}</label>
-      <label class="f">Quy cách<input type="text" data-f="spec" value="${esc(t.spec)}" placeholder="544x284, dưới 200KB" ${dis}></label>
       <label class="f check"><input type="checkbox" data-f="urgent" ${t.urgent ? 'checked' : ''} ${dis}>Gấp</label>
     </div>
     ${S.newProj ? '<div class="addrow"><input type="text" id="np-name" placeholder="Tên project mới" aria-label="Tên project mới"><button class="btn ghost" data-act="mkproject">Tạo</button></div>' : ''}
-    ${S.newPerson ? '<div class="addrow"><input type="text" id="nper-name" placeholder="Tên người giao mới" aria-label="Tên người giao mới"><button class="btn ghost" data-act="mkperson">Thêm</button></div>' : ''}
-    <label class="f">Lưu ý<textarea class="${t.note ? 'note' : ''}" rows="2" data-f="note" ${dis}>${esc(t.note)}</textarea></label>
     <label class="f">Nội dung<textarea rows="5" data-f="body" ${dis}>${esc(t.body)}</textarea></label>
-    <section class="sec"><h3>Link</h3>${t.links.map(l => `<div class="lrow"><span class="tag" style="--c:#6E6E73">${esc(l.label)}</span><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url)}</a><button class="iconbtn" data-act="dellink" data-id="${l.id}" aria-label="Xoá link">${X}</button></div>`).join('')}
-      <div class="addrow"><select id="tl-label" aria-label="Loại link">${opts(LINK_LABELS.map(x => [x, x]), '')}</select><input type="url" id="tl-url" placeholder="https://" aria-label="Địa chỉ link"><button class="btn ghost" data-act="addlink">Thêm</button></div></section>
-    <section class="sec"><h3>Trao đổi</h3>${t.comments.map(c => `<div class="cmt"><b>${esc(person(c.who).name)}</b> <small>${esc(c.at)}</small><p>${esc(c.text)}</p></div>`).join('')}
-      <div class="addrow"><input type="text" id="cm-text" placeholder="Viết trao đổi" aria-label="Viết trao đổi"><button class="btn ghost" data-act="addcmt">Gửi</button></div></section>
-    ${t.history.length ? `<section class="sec"><h3>Lịch sử</h3><div class="hist">${t.history.map(h => `<div>${esc(h.at)} · ${esc(person(h.who).name)} · ${esc(h.text)}</div>`).join('')}</div></section>` : ''}`;
+    <label class="f">Lưu ý<textarea class="${t.note ? 'note' : ''}" rows="2" data-f="note" ${dis}>${esc(t.note)}</textarea></label>
+    <section class="sec"><h3>Link</h3>${t.links.map(l => `<div class="lrow"><div class="lk"><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url)}</a>${linkNote(l) ? `<small>${esc(linkNote(l))}</small>` : ''}</div><button class="iconbtn" data-act="dellink" data-id="${l.id}" aria-label="Xoá link">${X}</button></div>`).join('')}
+      <div class="addrow"><input type="url" id="tl-url" placeholder="https://" aria-label="Địa chỉ link"><input type="text" id="tl-note" placeholder="Ghi chú" aria-label="Ghi chú cho link"><button class="btn ghost" data-act="addlink">Thêm</button></div></section>
+    ${talk}
+    <div class="acts done"><button class="btn" data-act="doneedit">Xong</button></div>`;
 }
 function sheetProject(p) {
   return `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button><span class="spacer"></span><button class="linkbtn" data-act="savetpl">${S.flash ? 'Đã lưu mẫu' : 'Lưu làm mẫu'}</button>${me().owner ? '<button class="linkbtn danger" data-act="delproject">Xoá</button>' : ''}</div>
@@ -571,7 +588,7 @@ function sheetProject(p) {
 /* ---------- Mẫu task và mẫu project ---------- */
 const tpls = kind => S.templates.filter(x => x.kind === kind);
 const tplSelect = (kind, show) => show && tpls(kind).length ? `<select data-usetpl="${kind}" aria-label="Dùng mẫu">${opts(tpls(kind).map(x => [x.id, x.name]), '', 'Dùng mẫu')}</select>` : '';
-const pick = t => ({ title: t.title, body: t.body, note: t.note, spec: t.spec, urgent: t.urgent, links: t.links.map(l => ({ label: l.label, url: l.url })) });
+const pick = t => ({ title: t.title, body: t.body, note: t.note, urgent: t.urgent, links: t.links.map(l => ({ note: linkNote(l), url: l.url })) });
 const withIds = links => (links || []).map(l => Object.assign({ id: uid() }, l));
 function saveTemplate(kind, name, data) {
   if (!name.trim()) return;
@@ -648,7 +665,7 @@ function impTasks() {
     const lines = col(r, 'title').split('\n').map(x => x.trim()).filter(Boolean); if (!lines.length) return null;
     const due = parseDate(col(r, 'due'));
     return { title: lines[0].slice(0, 140), body: lines.slice(1).concat(col(r, 'body') || []).join('\n'), note: col(r, 'note'), due, time: due ? '17:00' : '',
-      links: (col(r, 'link').match(/https?:\/\/[^\s"<>]+/g) || []).map(u => ({ id: uid(), label: 'Bài gốc', url: u })) };
+      links: (col(r, 'link').match(/https?:\/\/[^\s"<>]+/g) || []).map(u => ({ id: uid(), note: '', url: u })) };
   }).filter(Boolean);
 }
 function impHtml() {
@@ -656,13 +673,13 @@ function impHtml() {
   const list = impTasks();
   return `<div class="fgrid" style="margin-top:10px">${imp.map.map((m, j) => `<label class="f"><span class="imprev">${esc((imp.rows.find(r => r[j].trim()) || [])[j] || 'Cột trống')}</span><select data-impcol="${j}">${opts(IMP_ROLES, m)}</select></label>`).join('')}
     <label class="f">Project<select data-imp="projectId">${opts(S.projects.map(p => [p.id, p.name]), imp.projectId, 'Không thuộc project')}</select></label>
-    ${me().owner ? `<label class="f">Người giao<select data-imp="assigner">${opts(S.people.map(p => [p.id, p.name]), imp.assigner)}</select></label>` : ''}</div>
+</div>
     <div style="margin-top:10px">${list.slice(0, 3).map(t => `<div class="imprev">${esc(t.title)}${t.due ? ' · ' + dm(t.due) : ''}${t.links.length ? ' · ' + t.links.length + ' link' : ''}</div>`).join('')}</div>
     <div class="acts" style="margin-top:10px"><button class="btn" data-act="doimport" ${list.length ? '' : 'disabled'}>Nhập ${list.length} task</button></div>`;
 }
 function doImport() {
   const imp = S.imp, list = impTasks(); if (!list.length) return;
-  list.forEach(k => newTask(Object.assign(k, { projectId: proj(imp.projectId) ? imp.projectId : '', assigner: me().owner ? imp.assigner : S.me })));
+  list.forEach(k => newTask(Object.assign(k, { projectId: proj(imp.projectId) ? imp.projectId : '', assigner: S.me })));
   S.view = proj(imp.projectId) ? 'project' : 'danh-sach'; S.openProject = proj(imp.projectId) ? imp.projectId : null;
   S.imp = { text: '', rows: [], map: [], projectId: '', assigner: S.me }; S.sheet = null; render();
 }
@@ -675,8 +692,8 @@ function download(name, text) {
 }
 function exportCsv() {
   const q = v => { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const head = ['Task', 'Project', 'Người giao', 'Trạng thái', 'Hạn', 'Giờ', 'Gấp', 'Quy cách', 'Lưu ý', 'Nội dung', 'Link', 'Ngày hoàn thành'];
-  const lines = S.tasks.slice().sort(byDue).map(t => [t.title, (proj(t.projectId) || { name: '' }).name, person(t.assigner).name, st(t.status).name, t.due, t.time, t.urgent ? 'Gấp' : '', t.spec, t.note, t.body, t.links.map(l => l.url).join('\n'), t.doneAt].map(q).join(','));
+  const head = ['Task', 'Project', 'Người giao', 'Trạng thái', 'Hạn', 'Giờ', 'Gấp', 'Lưu ý', 'Nội dung', 'Link', 'Ngày hoàn thành'];
+  const lines = S.tasks.slice().sort(byDue).map(t => [t.title, (proj(t.projectId) || { name: '' }).name, person(t.assigner).name, st(t.status).name, t.due, t.time, t.urgent ? 'Gấp' : '', t.note, t.body, t.links.map(l => l.url).join('\n'), t.doneAt].map(q).join(','));
   download('viec-cua-toi-' + TODAY + '.csv', '﻿' + [head.map(q).join(',')].concat(lines).join('\r\n'));
 }
 function exportJson() {
@@ -787,7 +804,7 @@ function closeSheet() {
   const s = S.sheet;
   if (s && s.kind === 'task') { const t = task(s.id); if (t && !t.title.trim()) dropTask(t); }
   if (s && s.kind === 'project') { const p = proj(s.id); if (p && !p.name.trim()) dropProject(p); }
-  S.sheet = null; S.newProj = false; S.newPerson = false; S.flash = false; render();
+  S.sheet = null; S.newProj = false; S.flash = false; render();
 }
 function newTask(o) {
   const t = T(Object.assign({ assigner: S.me, status: 'todo', due: defDue(), time: '17:00' }, o));
@@ -799,11 +816,10 @@ function makeProject() {
   const p = Object.assign({ id: uid() }, projectDefaults(), { name, color: PCOLORS[S.projects.length % PCOLORS.length], start: TODAY });
   S.projects.push(p); saveP(p); cur.projectId = p.id; S.newProj = false; log(cur, 'Tạo project ' + name); saveT(cur); render();
 }
-function makePerson() {
-  const cur = curTask(), name = document.getElementById('nper-name').value.trim();
-  if (!cur || !name) return;
-  const p = { id: uid(), name };
-  S.people.push(p); persist('people', p); cur.assigner = p.id; S.newPerson = false; saveT(cur); render();
+function addLink(t) {
+  const u = document.getElementById('tl-url').value.trim();
+  if (!safeUrl(u)) return document.getElementById('tl-url').focus();
+  t.links.push({ id: uid(), url: u, note: document.getElementById('tl-note').value.trim() }); saveT(t); renderSheet();
 }
 function addComment(t) { const i = document.getElementById('cm-text'), v = i.value.trim(); if (v) { t.comments.push({ who: S.me, at: stamp(), text: v }); saveT(t); renderSheet(); } }
 
@@ -826,15 +842,16 @@ document.addEventListener('click', e => {
   else if (a === 'expjson') exportJson();
   else if (a === 'toggle') { const t = task(id); const to = t && t.status === 'done' ? 'todo' : 'done'; if (t && canSt(t, to)) setStatus(t, to); render(); }
   else if (a === 'close') closeSheet();
-  else if (a === 'new') { const t = newTask(Object.assign({ projectId: el.dataset.project || '' }, S.view === 'lich' ? { due: S.calDay } : {})); S.sheet = { kind: 'task', id: t.id }; render(); const i = document.querySelector('.ttl'); if (i) i.focus(); }
+  else if (a === 'edittask' && cur) { S.sheet.edit = true; renderSheet(); }
+  else if (a === 'doneedit' && cur) { if (!cur.title.trim()) closeSheet(); else { S.sheet.edit = false; S.newProj = false; S.flash = false; renderSheet(); document.querySelector('.sheet').scrollTop = 0; } }
+  else if (a === 'new') { const t = newTask(Object.assign({ projectId: el.dataset.project || '' }, S.view === 'lich' ? { due: S.calDay } : {})); S.sheet = { kind: 'task', id: t.id, edit: true }; render(); const i = document.querySelector('.ttl'); if (i) i.focus(); }
   else if (a === 'del' && cur) { dropTask(cur); S.sheet = null; render(); }
   else if (a === 'setst' && cur) { if (canSt(cur, el.dataset.st)) setStatus(cur, el.dataset.st); render(); }
   else if (a === 'showdone') { S.showDone = !S.showDone; renderMain(); }
-  else if (a === 'addlink' && cur) { const u = document.getElementById('tl-url').value.trim(); if (safeUrl(u)) { cur.links.push({ id: uid(), label: document.getElementById('tl-label').value, url: u }); saveT(cur); renderSheet(); } }
+  else if (a === 'addlink' && cur) addLink(cur);
   else if (a === 'dellink' && cur) { cur.links = cur.links.filter(l => l.id !== id); saveT(cur); renderSheet(); }
   else if (a === 'addcmt' && cur) addComment(cur);
   else if (a === 'mkproject') makeProject();
-  else if (a === 'mkperson') makePerson();
   else if (a === 'calprev' || a === 'calnext') { const d = new Date(S.cal.y, S.cal.m + (a === 'calnext' ? 1 : -1), 1); S.cal = { y: d.getFullYear(), m: d.getMonth() }; renderMain(); }
   else if (a === 'caltoday') { const d = new Date(); S.cal = { y: d.getFullYear(), m: d.getMonth() }; S.calDay = TODAY; renderMain(); }
   else if (a === 'calday') { S.calDay = el.dataset.day; renderMain(); }
@@ -869,7 +886,6 @@ document.addEventListener('change', e => {
   else if (f === 'urgent' && cur) { cur.urgent = el.checked; saveT(cur); renderMain(); }
   else if (f === 'due' && cur) { setDue(cur, el.value); renderMain(); }
   else if (f === 'projectId' && cur) { S.newProj = el.value === '__new'; if (!S.newProj) { cur.projectId = el.value; saveT(cur); } render(); if (S.newProj) document.getElementById('np-name').focus(); }
-  else if (f === 'assigner' && cur) { S.newPerson = el.value === '__new'; if (!S.newPerson) { cur.assigner = el.value; saveT(cur); } render(); if (S.newPerson) document.getElementById('nper-name').focus(); }
   else if (el.dataset.pf && sp && el.tagName === 'SELECT') { sp[el.dataset.pf] = el.value; saveP(sp); renderMain(); }
 });
 document.addEventListener('keydown', e => {
@@ -878,9 +894,9 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (el.id === 'quick' && el.value.trim() && S.loaded) { newTask({ title: el.value.trim() }); renderMain(); document.getElementById('quick').focus(); }
   else if (el.id === 'np-name') makeProject();
-  else if (el.id === 'nper-name') makePerson();
   else if ((el.id === 'inv-email' || el.id === 'inv-name') && me().owner) invite();
   else if (el.id === 'cm-text' && cur) addComment(cur);
+  else if ((el.id === 'tl-url' || el.id === 'tl-note') && cur) addLink(cur);
   else if (el.matches('.row, .card, .day')) el.click();
 });
 
