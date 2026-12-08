@@ -169,6 +169,11 @@ main { padding-top: 20px; padding-bottom: 110px; }
   .tile { padding: 14px 16px; border-radius: 22px; }
 }
 .gate .tabs, .gate .btabs, .gate .top .btn, .gate .top .iconbtn, .gate .role, .gate .acct { display: none; }
+.f.wide { grid-column: 1 / -1; }
+.swatches { display: flex; gap: 12px; flex-wrap: wrap; padding: 6px 2px; }
+.swatch { width: 30px; height: 30px; border-radius: 50%; background: var(--c); flex: none; }
+.swatch[aria-checked=true] { box-shadow: 0 0 0 2px var(--bg, #fff), 0 0 0 4px var(--c); }
+.swatch:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
 .filebtn { cursor: pointer; position: relative; } .filebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .acct { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--link); }
@@ -206,7 +211,7 @@ const STATUS = [
   { id: 'fix', name: 'Cần sửa', c: '#D70015' }, { id: 'done', name: 'Hoàn thành', c: '#1E8E3E' }];
 const LINK_LABELS = ['Bài gốc', 'Nguồn', 'Mẫu tham khảo', 'File đã giao'];
 const PLINK_GROUPS = ['Tài liệu HQ', 'File đã giao', 'Tham khảo', 'Khác'];
-const PTYPES = ['Update', 'Sự kiện', 'Cá nhân', 'Khác'];
+const PCOLOR_NAMES = ['Xanh dương', 'Cam', 'Xanh lá', 'Tím', 'Đỏ', 'Xám'];
 const PCOLORS = ['#0071E3', '#F08A00', '#1E8E3E', '#8E44C9', '#D70015', '#6E6E73'];
 const VIEWS = [['hom-nay', 'Hôm nay'], ['danh-sach', 'Danh sách'], ['kanban', 'Kanban'], ['lich', 'Lịch'], ['project', 'Project']];
 
@@ -221,17 +226,17 @@ const S = {
   auth: null, authErr: '', user: null, restore: null, restored: 0, invErr: false
 };
 const taskDefaults = () => ({ title: '', body: '', projectId: '', due: '', time: '', links: [], note: '', assigner: 'me', status: 'todo', urgent: false, spec: '', doneAt: '', comments: [], history: [] });
-const projectDefaults = () => ({ name: '', type: 'Update', color: PCOLORS[0], start: '', status: 'Đang chạy', notes: '', links: [] });
+const projectDefaults = () => ({ name: '', color: PCOLORS[0], start: '', status: 'Đang chạy', notes: '', links: [] });
 function T(o) { const t = Object.assign({ id: uid() }, taskDefaults(), o); S.tasks.push(t); return t; }
 /* Dữ liệu mẫu: chỉ dùng khi trang không có kho dữ liệu (mở file trên máy), không bao giờ được lưu. */
 function demo() {
   S.mode = 'demo'; S.loaded = true;
   S.people = [OWNER, { id: 'p1', name: 'Minh' }, { id: 'p2', name: 'Hà' }];
   S.projects = [
-    { id: 'u442', name: 'Update 44.2', type: 'Update', color: '#0071E3', start: day(-6), status: 'Đang chạy', notes: 'Bảo trì 08:30, từ 07:00 đến 15:30.\nẢnh event banner giữ dưới 200KB.',
+    { id: 'u442', name: 'Update 44.2', color: '#0071E3', start: day(-6), status: 'Đang chạy', notes: 'Bảo trì 08:30, từ 07:00 đến 15:30.\nẢnh event banner giữ dưới 200KB.',
       links: [{ id: uid(), group: 'Tài liệu HQ', name: 'Patch Notes - Update 44.2', url: 'https://example.com/patch-notes' }, { id: uid(), group: 'Tài liệu HQ', name: 'Store Update - December', url: 'https://example.com/store' }, { id: uid(), group: 'Tài liệu HQ', name: 'Special Drops - December', url: 'https://example.com/drops' }, { id: uid(), group: 'File đã giao', name: 'Thư mục asset Update 44.2', url: 'https://example.com/assets' }] },
-    { id: 'pas', name: 'PUBG Asia Stars', type: 'Sự kiện', color: '#F08A00', start: day(-20), status: 'Đang chạy', notes: '', links: [{ id: uid(), group: 'Tham khảo', name: 'PSD mẫu thumbnail', url: 'https://example.com/psd' }] },
-    { id: 'canhan', name: 'Việc cá nhân', type: 'Cá nhân', color: '#1E8E3E', start: '', status: 'Đang chạy', notes: '', links: [] }];
+    { id: 'pas', name: 'PUBG Asia Stars', color: '#F08A00', start: day(-20), status: 'Đang chạy', notes: '', links: [{ id: uid(), group: 'Tham khảo', name: 'PSD mẫu thumbnail', url: 'https://example.com/psd' }] },
+    { id: 'canhan', name: 'Việc cá nhân', color: '#1E8E3E', start: '', status: 'Đang chạy', notes: '', links: [] }];
   T({ title: 'Localize ảnh Update 44.2 highlight', projectId: 'u442', due: day(0), time: '17:00', assigner: 'p1', status: 'doing', links: [{ id: uid(), label: 'Bài gốc', url: 'https://example.com/highlight' }] });
   T({ title: 'Banner bảo trì 08:30', projectId: 'u442', due: day(-1), assigner: 'p1', status: 'todo', note: 'Ghi rõ từ 07:00 đến 15:30' });
   T({ title: 'Event banner 544x284 cổ vũ Chung Kết', projectId: 'u442', due: day(1), assigner: 'p1', status: 'todo', urgent: true, spec: '544x284, dưới 200KB', body: 'Text: Cổ vũ Việt Nam tại Chung Kết Tổng\nẢnh: 3 tuyển thủ' });
@@ -505,7 +510,7 @@ function viewProjects() {
   if (S.openProject && proj(S.openProject)) return viewProject(proj(S.openProject));
   const cards = S.projects.map(p => {
     const ts = S.tasks.filter(t => t.projectId === p.id), dn = ts.filter(t => t.status === 'done').length, od = ts.filter(overdue).length;
-    return `<button class="pcard" data-act="openproject" data-id="${p.id}"><span class="sub"><span class="dot" style="background:${p.color}"></span>${esc(p.type)} · ${esc(p.status)}</span><h2>${esc(p.name)}</h2>
+    return `<button class="pcard" data-act="openproject" data-id="${p.id}"><span class="sub"><span class="dot" style="background:${p.color}"></span>${esc(p.status)}</span><h2>${esc(p.name)}</h2>
       <span class="sub">${dn}/${ts.length} task hoàn thành${od ? ` · <span class="od">${od} quá hạn</span>` : ''}</span>
       <span class="prog" style="--c:${p.color}"><i style="width:${ts.length ? Math.round(dn / ts.length * 100) : 0}%"></i></span></button>`;
   }).join('');
@@ -515,7 +520,7 @@ function viewProject(p) {
   const ts = S.tasks.filter(t => t.projectId === p.id), open = ts.filter(t => !closed(t)), done = ts.filter(closed);
   const links = PLINK_GROUPS.map(g => { const l = p.links.filter(x => x.group === g); return l.length ? `<div class="lgroup">${g}</div>` + l.map(x => `<div class="lrow"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a><button class="iconbtn" data-act="delplink" data-id="${x.id}" aria-label="Xoá link">${X}</button></div>`).join('') : ''; }).join('');
   return `<div class="head"><button class="linkbtn" data-act="backprojects">‹ Project</button></div>
-    <div class="head"><div><h1><span class="dot" style="background:${p.color};width:12px;height:12px"></span>${esc(p.name)}</h1><p class="sub">${esc(p.type)} · ${esc(p.status)}${p.start ? ' · từ ' + p.start.slice(8) + '/' + p.start.slice(5, 7) : ''}</p></div>
+    <div class="head"><div><h1><span class="dot" style="background:${p.color};width:12px;height:12px"></span>${esc(p.name)}</h1><p class="sub">${esc(p.status)}${p.start ? ' · từ ' + p.start.slice(8) + '/' + p.start.slice(5, 7) : ''}</p></div>
       <button class="iconbtn" data-act="editproject" data-id="${p.id}" aria-label="Sửa project">${EDIT}</button><span class="spacer"></span><button class="btn ghost" data-act="new" data-project="${p.id}">+ Task</button></div>
     <div class="stack">${group('Đang mở', open) || '<section class="tile"><h2>Đang mở</h2><p class="empty">Chưa có task nào.</p></section>'}${group('Đã hoàn thành', done, '', byDone)}
       <section class="tile"><h2>Link</h2>${links || '<p class="empty">Chưa có link nào.</p>'}
@@ -557,10 +562,9 @@ function sheetProject(p) {
     <input type="text" class="ttl" data-pf="name" value="${esc(p.name)}" placeholder="Tên project" aria-label="Tên project">
     ${tplSelect('project', !p.name.trim())}
     <div class="fgrid">
-      <label class="f">Loại<select data-pf="type">${opts(PTYPES.map(x => [x, x]), p.type)}</select></label>
       <label class="f">Trạng thái<select data-pf="status">${opts(['Đang chạy', 'Đã xong', 'Lưu trữ'].map(x => [x, x]), p.status)}</select></label>
       <label class="f">Ngày bắt đầu<input type="date" data-pf="start" value="${esc(p.start)}"></label>
-      <label class="f">Màu<select data-pf="color">${opts(PCOLORS.map((c, i) => [c, ['Xanh dương', 'Cam', 'Xanh lá', 'Tím', 'Đỏ', 'Xám'][i]]), p.color)}</select></label>
+      <div class="f wide">Màu<div class="swatches" role="radiogroup" aria-label="Màu project">${PCOLORS.map((c, i) => `<button class="swatch" role="radio" aria-checked="${p.color === c}" aria-label="${PCOLOR_NAMES[i]}" title="${PCOLOR_NAMES[i]}" data-act="pcolor" data-c="${c}" style="--c:${c}"></button>`).join('')}</div></div>
     </div><div class="acts"><button class="btn" data-act="close">Xong</button></div>`;
 }
 
@@ -577,13 +581,13 @@ function saveTemplate(kind, name, data) {
 }
 function saveProjectTpl(p) {
   const ts = S.tasks.filter(t => t.projectId === p.id).sort(byDue);
-  saveTemplate('project', p.name, { type: p.type, tasks: ts.map(t => ({ task: pick(t), offset: t.due && p.start ? Math.round((new Date(t.due) - new Date(p.start)) / 864e5) : null, time: t.time })) });
+  saveTemplate('project', p.name, { tasks: ts.map(t => ({ task: pick(t), offset: t.due && p.start ? Math.round((new Date(t.due) - new Date(p.start)) / 864e5) : null, time: t.time })) });
 }
 function useTaskTpl(t, x) { Object.assign(t, x.data, { links: withIds(x.data.links) }); saveT(t); render(); }
 function useProjectTpl(p, x) {
   const d = x.data || {};
   if (!p.name.trim()) p.name = x.name;
-  p.type = d.type || p.type; saveP(p);
+  saveP(p);
   (d.tasks || []).forEach(k => newTask(Object.assign({}, k.task, { links: withIds(k.task.links), projectId: p.id, due: k.offset == null ? '' : addDays(p.start || TODAY, k.offset), time: k.offset == null ? '' : k.time || '' })));
   S.openProject = p.id; S.view = 'project'; render();
 }
@@ -837,6 +841,7 @@ document.addEventListener('click', e => {
   else if (a === 'openproject') { S.openProject = id; window.scrollTo(0, 0); renderMain(); }
   else if (a === 'backprojects') { S.openProject = null; renderMain(); }
   else if (a === 'newproject') { const p = Object.assign({ id: uid() }, projectDefaults(), { color: PCOLORS[S.projects.length % PCOLORS.length], start: TODAY }); S.projects.push(p); saveP(p); S.sheet = { kind: 'project', id: p.id }; render(); const i = document.querySelector('.ttl'); if (i) i.focus(); }
+  else if (a === 'pcolor') { const sp = S.sheet && S.sheet.kind === 'project' && proj(S.sheet.id); if (sp) { sp.color = el.dataset.c; saveP(sp); render(); } }
   else if (a === 'editproject') { S.sheet = { kind: 'project', id }; renderSheet(); }
   else if (a === 'delproject') { const p = proj(S.sheet.id); S.sheet = null; if (p) dropProject(p); render(); }
   else if (a === 'addplink' && cp) { const u = document.getElementById('pl-url').value.trim(); if (safeUrl(u)) { cp.links.push({ id: uid(), group: document.getElementById('pl-group').value, name: document.getElementById('pl-name').value.trim(), url: u }); saveP(cp); renderMain(); } }
