@@ -127,8 +127,9 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .addrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .addrow > * { flex: 1 1 120px; } .addrow > button { flex: 0 0 auto; }
 
-.scrim { position: fixed; inset: 0; z-index: 20; background: var(--scrim); }
-.sheet { position: fixed; z-index: 21; inset: 0 0 0 auto; width: min(480px, 100%); background: var(--sheet); overflow-y: auto; padding: 12px 20px 40px; display: flex; flex-direction: column; gap: 14px; }
+.scrim { position: fixed; inset: 0; z-index: 20; background: var(--scrim); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.sheet { position: fixed; z-index: 21; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(600px, calc(100% - 24px)); max-height: calc(100dvh - 48px); border-radius: 28px; background: var(--sheet); overflow-y: auto; padding: 16px 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 600px) { .sheet { border-radius: 22px; padding: 12px 16px 24px; max-height: calc(100dvh - 24px); } }
 .sh { display: flex; align-items: center; gap: 8px; position: sticky; top: -12px; background: var(--sheet); padding: 8px 0; margin: -8px 0; z-index: 1; }
 .ttl { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; background: transparent !important; padding: 4px 0 !important; border-radius: 0 !important; }
 .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -141,6 +142,11 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .meta .od { color: #D70015; }
 .vtext { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .vtext.note { padding: 8px 12px; border-radius: 10px; }
+.vbody { background: var(--tile); border-radius: 18px; padding: 16px 18px; font-size: 17px; line-height: 1.5; color: var(--ink); }
+.acts.big { position: sticky; bottom: 0; margin: auto -24px 0; padding: 12px 24px 20px; background: var(--sheet); flex-wrap: nowrap; }
+.acts.big .btn { flex: 1; min-height: 52px; font-size: 17px; font-weight: 600; }
+.sheet:has(.acts.big) { padding-bottom: 0; }
+@media (max-width: 600px) { .acts.big { margin: auto -16px 0; padding: 12px 16px 16px; } }
 .sec h3 { font-size: 13px; font-weight: 600; color: var(--ink2); margin: 0 0 6px; }
 .note { background: color-mix(in srgb, #F08A00 14%, transparent); }
 .ci { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
@@ -550,11 +556,11 @@ function sheetTask(t) {
   if (!edit) { const p = proj(t.projectId), due = dueLabel(t); return `${head}
     <h2 class="vttl">${esc(t.title)}</h2>
     ${p || due || t.urgent ? `<div class="meta">${p ? `<span><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}</span>` : ''}${due ? `<span class="${overdue(t) ? 'od' : ''}">${due}</span>` : ''}${t.urgent ? '<span class="tag" style="--c:#D70015">Gấp</span>' : ''}</div>` : ''}
-    ${acts ? `<div class="acts">${acts}</div>` : ''}
-    ${t.body ? `<section class="sec"><h3>Nội dung</h3><p class="vtext">${esc(t.body)}</p></section>` : ''}
+    ${t.body ? `<p class="vtext vbody">${esc(t.body)}</p>` : ''}
     ${t.note ? `<section class="sec"><h3>Lưu ý</h3><p class="vtext note">${esc(t.note)}</p></section>` : ''}
     ${t.links.length ? `<section class="sec"><h3>Link</h3>${t.links.map(l => `<div class="lrow"><div class="lk"><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url)}</a>${linkNote(l) ? `<small>${esc(linkNote(l))}</small>` : ''}</div></div>`).join('')}</section>` : ''}
-    ${talk}`; }
+    ${talk}
+    ${acts ? `<div class="acts big">${acts}</div>` : ''}`; }
   return `${head}
     <input type="text" class="ttl" data-f="title" value="${esc(t.title)}" placeholder="Tên task" aria-label="Tên task" ${dis}>
     ${tplSelect('task', can && !t.title.trim())}
