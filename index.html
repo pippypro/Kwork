@@ -50,8 +50,12 @@ h2 { font-size: 17px; font-weight: 600; line-height: 1.3; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 16px; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font-size: 14px; white-space: nowrap; }
 .btn:hover { background: var(--accent-hover); }
 .btn.ghost { background: transparent; color: var(--link); border: 1px solid var(--accent); }
-.linkbtn { color: var(--link); font-size: 14px; } .linkbtn:hover { text-decoration: underline; }
-.linkbtn.danger { color: var(--over); }
+.linkbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--link); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.linkbtn:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.linkbtn.danger { color: var(--over); background: color-mix(in srgb, var(--over) 12%, transparent); }
+.linkbtn.danger:hover { background: color-mix(in srgb, var(--over) 22%, transparent); }
+@media (max-width: 600px) { .sh .linkbtn .lbl { display: none; } }
+.linkbtn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .iconbtn { flex: none; width: 32px; height: 32px; border-radius: 50%; color: var(--ink2); display: inline-flex; align-items: center; justify-content: center; }
 .iconbtn:hover { background: var(--field); color: var(--ink); }
 .iconbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -142,6 +146,24 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .meta .od { color: #D70015; }
 .vtext { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .vtext.note { padding: 8px 12px; border-radius: 10px; }
+.vresult { background: color-mix(in srgb, #1D8A3A 12%, transparent); border-radius: 18px; padding: 14px 18px; font-size: 16px; line-height: 1.5; }
+.acts.big.rform { display: block; } .acts.big.rform textarea { display: block; width: 100%; margin-bottom: 8px; } .acts.big.rform > div { display: flex; gap: 8px; }
+.acts.big .btn.ghost { flex: 0 1 auto; padding: 0 22px; font-weight: 500; }
+#toast { position: fixed; z-index: 40; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100% - 24px); padding: 10px 10px 10px 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); }
+#toast:empty { display: none; }
+#toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#toast button { flex: none; min-height: 32px; padding: 0 14px; border-radius: var(--r-pill); background: var(--bg); color: var(--ink); font-size: 14px; font-weight: 600; }
+@media (max-width: 760px) { #toast { bottom: 76px; } }
+.lcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.lcard { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border-radius: 16px; background: var(--tile); color: var(--ink); text-decoration: none; min-width: 0; }
+.lcard:hover { background: var(--field); text-decoration: none; }
+.lcard svg { flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lcard span { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lcard b, .lcard small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lcard b { font-size: 15px; font-weight: 600; } .lcard small { font-size: 12px; color: var(--ink2); }
+.media { display: block; max-width: 100%; max-height: 420px; border-radius: 12px; margin: 8px 0; }
+iframe.media { width: 100%; aspect-ratio: 16 / 9; border: 0; max-height: none; }
+.vtext a, .cmt a { overflow-wrap: anywhere; }
 .vbody { background: var(--tile); border-radius: 18px; padding: 16px 18px; font-size: 17px; line-height: 1.5; color: var(--ink); }
 .acts.big { position: sticky; bottom: 0; margin: auto -24px 0; padding: 12px 24px 20px; background: var(--sheet); flex-wrap: nowrap; }
 .acts.big .btn { flex: 1; min-height: 52px; font-size: 17px; font-weight: 600; }
@@ -190,6 +212,14 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .swatch:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
 .filebtn { cursor: pointer; position: relative; } .filebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bell { position: relative; } .bell .badge { position: absolute; top: -2px; right: -4px; margin: 0; background: var(--over); }
+.nrow { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px; }
+.nrow:hover { background: var(--tile); }
+.nrow i { flex: 0 0 8px; height: 8px; margin-top: 7px; border-radius: 50%; }
+.nrow.new i { background: var(--accent); }
+.nrow span { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
+.nrow b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nrow small { color: var(--ink2); font-size: 13px; overflow-wrap: anywhere; }
 .acct { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--link); }
 .login { max-width: 420px; margin: 12vh auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 24px; }
 </style>
@@ -200,6 +230,7 @@ main { padding-top: 20px; padding-bottom: 110px; }
   <nav class="tabs" id="tabs" aria-label="Kiểu xem"></nav>
   <span class="spacer"></span>
   <select class="pill role" id="role" aria-label="Đang xem với vai"></select>
+  <button class="iconbtn bell" id="bell" data-act="notif" aria-label="Thông báo"><svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 14h3"/></svg><span class="badge" id="belln" hidden></span></button>
   <button class="acct" id="acct" data-act="account" aria-label="Tài khoản" hidden></button>
   <button class="iconbtn" data-act="data" aria-label="Mẫu và dữ liệu"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
   <button class="btn" data-act="new">+ Task</button>
@@ -207,6 +238,7 @@ main { padding-top: 20px; padding-bottom: 110px; }
 <main class="gutter"><div class="inner" id="main"></div></main>
 <nav class="btabs" id="btabs" aria-label="Kiểu xem"></nav>
 <div id="overlay"></div>
+<div id="toast" role="status"></div>
 
 <script>
 /* Việc của tôi: công cụ giao và quản lý task. Dữ liệu lưu ở kho của trang (xem "Lớp lưu trữ"). */
@@ -218,6 +250,30 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(
 const stamp = () => { const d = new Date(); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const uid = () => 'x' + Math.random().toString(36).slice(2, 9);
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const LINK = '<svg viewBox="0 0 20 20"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></svg>';
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
+function shortUrl(u) {
+  try {
+    const x = new URL(u), host = x.hostname.replace(/^www\./, ''), seg = x.pathname.split('/').filter(Boolean);
+    let last = seg.length ? seg[seg.length - 1] : '';
+    try { last = decodeURIComponent(last.replace(/\+/g, ' ')); } catch (_) {}
+    if (last.length > 36) last = last.slice(0, 35) + '…';
+    return host + (seg.length > 1 ? '/…/' : seg.length ? '/' : '') + last;
+  } catch (_) { return u; }
+}
+function rich(text) {
+  let out = '', i = 0;
+  String(text || '').replace(/https?:\/\/[^\s<>"']+/gi, (m, at) => {
+    const u = m.replace(/[.,;:!?)\]]+$/, ''), path = u.split(/[?#]/)[0], h = esc(u);
+    const yt = u.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/i);
+    out += esc(text.slice(i, at)); i = at + u.length;
+    if (/\.(png|jpe?g|gif|webp|avif)$/i.test(path)) out += `<a href="${h}" target="_blank" rel="noopener"><img class="media" src="${h}" alt="" loading="lazy"></a>`;
+    else if (/\.(mp4|webm|mov)$/i.test(path)) out += `<video class="media" src="${h}" controls preload="metadata"></video>`;
+    else if (yt) out += `<iframe class="media" src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="Video" loading="lazy" allowfullscreen></iframe>`;
+    else out += `<a href="${h}" target="_blank" rel="noopener" title="${h}">${esc(shortUrl(u))}</a>`;
+  });
+  return out + esc(String(text || '').slice(i));
+}
 
 const STATUS = [
   { id: 'todo', name: 'Nhận việc', c: '#0071E3' },
@@ -238,9 +294,10 @@ const S = {
   loaded: false, mode: 'loading', slow: false, err: false, got: {},
   people: [OWNER], projects: [], tasks: [], templates: [],
   imp: { text: '', rows: [], map: [], projectId: '', assigner: 'me' }, flash: false, expErr: false,
+  seen: {}, pushed: Date.now(),
   auth: null, authErr: '', user: null, restore: null, restored: 0, invErr: false
 };
-const taskDefaults = () => ({ title: '', body: '', projectId: '', due: '', time: '', links: [], note: '', assigner: 'me', status: 'todo', urgent: false, doneAt: '', comments: [], history: [] });
+const taskDefaults = () => ({ title: '', body: '', projectId: '', due: '', time: '', links: [], note: '', assigner: 'me', status: 'todo', urgent: false, doneAt: '', result: '', comments: [], history: [] });
 const projectDefaults = () => ({ name: '', color: PCOLORS[0], start: '', status: 'Đang chạy', notes: '', links: [] });
 function T(o) { const t = Object.assign({ id: uid() }, taskDefaults(), o); S.tasks.push(t); return t; }
 /* Dữ liệu mẫu: chỉ dùng khi trang không có kho dữ liệu (mở file trên máy), không bao giờ được lưu. */
@@ -318,6 +375,7 @@ function listen(col) {
     const sh = document.querySelector('.sheet');
     if (S.sheet && !(sh && sh.contains(document.activeElement))) renderSheet();
     if (col === 'people') syncMyName();
+    if (col === 'tasks') pushNew();
   }, e => { if (Store.fb && e && e.code === 'permission-denied') { S.auth = 'denied'; S.loaded = false; S.sheet = null; return render(); } S.err = true; S.loaded = S.loaded || false; renderMain(); });
 }
 /* ---------- Firebase (bản web) ----------
@@ -416,7 +474,54 @@ function dueLabel(t) {
   const d = diff === 0 ? 'Hôm nay' : diff === 1 ? 'Ngày mai' : diff === -1 ? 'Hôm qua' : t.due.slice(8) + '/' + t.due.slice(5, 7);
   return d + (t.time ? ' ' + t.time : '');
 }
-function log(t, text) { t.history.unshift({ at: stamp(), who: S.me, text }); if (t.history.length > 50) t.history.length = 50; }
+function log(t, text) { t.history.unshift({ at: stamp(), ts: Date.now(), who: S.me, text }); if (t.history.length > 50) t.history.length = 50; }
+/* ---------- Thông báo ----------
+   Lấy từ lịch sử và trao đổi do người khác ghi trên task: tôi thấy mọi task, người giao chỉ thấy task mình giao.
+   Mốc "đã xem" lưu trên từng máy. */
+const seenKey = () => 'vct-seen-' + S.me;
+function lastSeen() {
+  if (S.mode === 'demo') return S.seen[S.me] || 0;
+  let v = 0; try { v = +localStorage.getItem(seenKey()) || 0; } catch (_) { v = S.seen[S.me] || 0; }
+  if (!v) { v = Date.now(); markSeen(v); }
+  return v;
+}
+function markSeen(v) { S.seen[S.me] = v; try { localStorage.setItem(seenKey(), String(v)); } catch (_) {} }
+function notifs() {
+  const out = [], all = me().owner, fake = S.mode === 'demo' ? 1 : 0;
+  S.tasks.forEach(t => {
+    if (!all && t.assigner !== S.me) return;
+    t.history.forEach(h => { const ts = h.ts || fake; if (ts && h.who !== S.me) out.push({ ts, at: h.at, who: h.who, text: h.text, t }); });
+    t.comments.forEach(c => { const ts = c.ts || fake; if (ts && c.who !== S.me) out.push({ ts, at: c.at, who: c.who, text: 'Trao đổi: ' + c.text, t }); });
+  });
+  return out.sort((a, b) => b.ts - a.ts).slice(0, 40);
+}
+const canPush = () => typeof Notification !== 'undefined';
+function pushNew() {
+  if (!S.loaded) return;
+  const fresh = notifs().filter(n => n.ts > S.pushed); if (!fresh.length) return;
+  S.pushed = fresh[0].ts;
+  if (!canPush() || Notification.permission !== 'granted') return;
+  fresh.slice(0, 3).forEach(n => { try {
+    const x = new Notification(n.t.title || 'Việc của tôi', { body: person(n.who).name + ' · ' + n.text, tag: n.t.id });
+    x.onclick = () => { window.focus(); S.sheet = { kind: 'task', id: n.t.id }; render(); x.close(); };
+  } catch (_) {} });
+}
+let toastTimer = 0;
+function toast(html) { const e = document.getElementById('toast'); e.innerHTML = html; clearTimeout(toastTimer); if (html) toastTimer = setTimeout(() => { S.undo = null; e.innerHTML = ''; }, 7000); }
+/* Đổi trạng thái bằng nút bấm: hiện thanh báo kèm Hoàn tác nếu vai hiện tại được phép đưa về trạng thái cũ. */
+function changeSt(t, to) {
+  const prev = t.status; if (prev === to || !canSt(t, to)) return;
+  setStatus(t, to);
+  S.undo = canSt(t, prev) ? { id: t.id, prev } : null;
+  toast(`<span>Đã chuyển sang ${st(to).name}</span>${S.undo ? '<button data-act="undo">Hoàn tác</button>' : ''}`);
+}
+function sheetNotif() {
+  const list = notifs(), since = S.sheet.since;
+  return `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button><h2>Thông báo</h2><span class="spacer"></span>${canPush() && Notification.permission === 'default' ? '<button class="linkbtn" data-act="askpush">' + I_BELL + 'Bật trên máy này</button>' : ''}</div>
+    ${list.length ? list.map(n => `<button class="nrow ${n.ts > since ? 'new' : ''}" data-act="open" data-id="${n.t.id}"><i></i><span><b>${esc(n.t.title)}</b><small>${esc(person(n.who).name)} · ${esc(n.text)}</small><small>${esc(n.at || '')}</small></span></button>`).join('') : '<p class="empty">Chưa có thông báo nào.</p>'}`;
+}
+function editSig(t) { return JSON.stringify([t.title, t.body, t.note, t.links, t.projectId, t.urgent, t.time, t.result]); }
+function endEdit(t) { const s = S.sheet; if (t && s && s.edit && s.sig != null && s.sig !== editSig(t) && t.title.trim()) { log(t, 'Sửa nội dung'); saveT(t); } if (s) s.sig = null; }
 const saveT = (t, wait) => persist('tasks', t, wait);
 const saveP = (p, wait) => persist('projects', p, wait);
 const curTask = () => S.sheet && S.sheet.kind === 'task' ? task(S.sheet.id) : null;
@@ -520,6 +625,8 @@ function viewCal() {
 }
 
 const EDIT = '<svg viewBox="0 0 16 16"><path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z"/></svg>';
+const I = d => `<svg viewBox="0 0 16 16"><path d="${d}"/></svg>`;
+const I_BELL = I('M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 14h3'), I_SAVE = I('M4.5 2.5h7v11L8 11l-3.5 2.5z'), I_OK = I('M3.5 8.5l3 3 6-7'), I_DEL = I('M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5'), I_BACK = I('M10 3L5 8l5 5'), I_OUT = I('M6.5 2.5h-3v11h3M10 5l3 3-3 3M13 8H6.5');
 const X = '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 function viewProjects() {
   if (S.openProject && proj(S.openProject)) return viewProject(proj(S.openProject));
@@ -534,7 +641,7 @@ function viewProjects() {
 function viewProject(p) {
   const ts = S.tasks.filter(t => t.projectId === p.id), open = ts.filter(t => !closed(t)), done = ts.filter(closed);
   const links = PLINK_GROUPS.map(g => { const l = p.links.filter(x => x.group === g); return l.length ? `<div class="lgroup">${g}</div>` + l.map(x => `<div class="lrow"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a><button class="iconbtn" data-act="delplink" data-id="${x.id}" aria-label="Xoá link">${X}</button></div>`).join('') : ''; }).join('');
-  return `<div class="head"><button class="linkbtn" data-act="backprojects">‹ Project</button></div>
+  return `<div class="head"><button class="linkbtn" data-act="backprojects">${I_BACK}Project</button></div>
     <div class="head"><div><h1><span class="dot" style="background:${p.color};width:12px;height:12px"></span>${esc(p.name)}</h1><p class="sub">${esc(p.status)}${p.start ? ' · từ ' + p.start.slice(8) + '/' + p.start.slice(5, 7) : ''}</p></div>
       <button class="iconbtn" data-act="editproject" data-id="${p.id}" aria-label="Sửa project">${EDIT}</button><span class="spacer"></span><button class="btn ghost" data-act="new" data-project="${p.id}">+ Task</button></div>
     <div class="stack">${group('Đang mở', open) || '<section class="tile"><h2>Đang mở</h2><p class="empty">Chưa có task nào.</p></section>'}${group('Đã hoàn thành', done, '', byDone)}
@@ -547,20 +654,24 @@ function sheetTask(t) {
   const owner = me().owner, can = owner || t.assigner === S.me, dis = can ? '' : 'disabled', edit = can && S.sheet.edit;
   let acts = '';
   if (owner && (t.status === 'todo' || t.status === 'fix')) acts = `<button class="btn" data-act="setst" data-st="doing">Bắt đầu làm</button>`;
-  else if (owner && t.status === 'doing') acts = `<button class="btn" data-act="setst" data-st="${t.assigner === 'me' ? 'done' : 'review'}">${t.assigner === 'me' ? 'Hoàn thành' : 'Gửi duyệt'}</button>`;
+  else if (owner && t.status === 'doing') acts = t.assigner === 'me' ? `<button class="btn" data-act="setst" data-st="done">Hoàn thành</button>` : `<button class="btn" data-act="asksubmit">Gửi duyệt</button>`;
+  else if (owner && t.status === 'review') acts = `<button class="btn ghost" data-act="setst" data-st="doing">Rút lại gửi duyệt</button>`;
+  else if (owner && t.status === 'done') acts = `<button class="btn ghost" data-act="setst" data-st="doing">Mở lại</button>`;
   else if (!owner && t.assigner === S.me && t.status === 'review') acts = `<button class="btn" data-act="setst" data-st="done">Duyệt hoàn thành</button><button class="btn ghost" data-act="setst" data-st="fix">Yêu cầu sửa</button>`;
-  const head = `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button>${stTag(t.status)}${t.assigner !== S.me ? `<small class="sub by">${esc(person(t.assigner).name)} giao</small>` : ''}<span class="spacer"></span>${edit ? `<button class="linkbtn" data-act="savetpl">${S.flash ? 'Đã lưu mẫu' : 'Lưu làm mẫu'}</button><button class="linkbtn danger" data-act="del">Xoá</button>` : can ? '<button class="linkbtn" data-act="edittask">Sửa</button>' : ''}</div>`;
-  const talk = `<section class="sec"><h3>Trao đổi</h3>${t.comments.map(c => `<div class="cmt"><b>${esc(person(c.who).name)}</b> <small>${esc(c.at)}</small><p>${esc(c.text)}</p></div>`).join('')}
+  const submit = owner && S.sheet.submit && t.status === 'doing';
+  const head = `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button>${stTag(t.status)}${t.assigner !== S.me ? `<small class="sub by">${esc(person(t.assigner).name)} giao</small>` : ''}<span class="spacer"></span>${edit ? `<button class="linkbtn" data-act="savetpl" aria-label="Lưu làm mẫu">${S.flash ? I_OK + '<span class="lbl">Đã lưu mẫu</span>' : I_SAVE + '<span class="lbl">Lưu làm mẫu</span>'}</button><button class="linkbtn danger" data-act="del">${I_DEL}Xoá</button>` : can ? '<button class="linkbtn" data-act="edittask">' + EDIT + 'Sửa</button>' : ''}</div>`;
+  const talk = `<section class="sec"><h3>Trao đổi</h3>${t.comments.map(c => `<div class="cmt"><b>${esc(person(c.who).name)}</b> <small>${esc(c.at)}</small><p>${rich(c.text)}</p></div>`).join('')}
       <div class="addrow"><input type="text" id="cm-text" placeholder="Viết trao đổi" aria-label="Viết trao đổi"><button class="btn ghost" data-act="addcmt">Gửi</button></div></section>
     ${t.history.length ? `<section class="sec"><h3>Lịch sử</h3><div class="hist">${t.history.map(h => `<div>${esc(h.at)} · ${esc(person(h.who).name)} · ${esc(h.text)}</div>`).join('')}</div></section>` : ''}`;
   if (!edit) { const p = proj(t.projectId), due = dueLabel(t); return `${head}
     <h2 class="vttl">${esc(t.title)}</h2>
     ${p || due || t.urgent ? `<div class="meta">${p ? `<span><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}</span>` : ''}${due ? `<span class="${overdue(t) ? 'od' : ''}">${due}</span>` : ''}${t.urgent ? '<span class="tag" style="--c:#D70015">Gấp</span>' : ''}</div>` : ''}
-    ${t.body ? `<p class="vtext vbody">${esc(t.body)}</p>` : ''}
-    ${t.note ? `<section class="sec"><h3>Lưu ý</h3><p class="vtext note">${esc(t.note)}</p></section>` : ''}
-    ${t.links.length ? `<section class="sec"><h3>Link</h3>${t.links.map(l => `<div class="lrow"><div class="lk"><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url)}</a>${linkNote(l) ? `<small>${esc(linkNote(l))}</small>` : ''}</div></div>`).join('')}</section>` : ''}
+    ${t.body ? `<div class="vtext vbody">${rich(t.body)}</div>` : ''}
+    ${t.result ? `<section class="sec"><h3>Kết quả</h3><div class="vtext vresult">${rich(t.result)}</div></section>` : ''}
+    ${t.note ? `<section class="sec"><h3>Lưu ý</h3><p class="vtext note">${rich(t.note)}</p></section>` : ''}
+    ${t.links.length ? `<section class="sec"><h3>Link</h3><div class="lcards">${t.links.map(l => `<a class="lcard" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" title="${esc(l.url)}">${LINK}<span><b>${esc(linkNote(l) || shortUrl(l.url).replace(/^[^/]*\/(…\/)?(?=.)/, ''))}</b><small>${esc(hostOf(l.url))}</small></span></a>`).join('')}</div></section>` : ''}
     ${talk}
-    ${acts ? `<div class="acts big">${acts}</div>` : ''}`; }
+    ${submit ? `<div class="acts big rform"><textarea id="rs-text" rows="3" placeholder="Link file kết quả, ghi chú" aria-label="Kết quả">${esc(t.result)}</textarea><div><button class="btn ghost" data-act="cancelsubmit">Huỷ</button><button class="btn" data-act="dosubmit">Gửi duyệt</button></div></div>` : acts ? `<div class="acts big">${acts}</div>` : ''}`; }
   return `${head}
     <input type="text" class="ttl" data-f="title" value="${esc(t.title)}" placeholder="Tên task" aria-label="Tên task" ${dis}>
     ${tplSelect('task', can && !t.title.trim())}
@@ -575,13 +686,14 @@ function sheetTask(t) {
     ${S.newProj ? '<div class="addrow"><input type="text" id="np-name" placeholder="Tên project mới" aria-label="Tên project mới"><button class="btn ghost" data-act="mkproject">Tạo</button></div>' : ''}
     <label class="f">Nội dung<textarea rows="5" data-f="body" ${dis}>${esc(t.body)}</textarea></label>
     <label class="f">Lưu ý<textarea class="${t.note ? 'note' : ''}" rows="2" data-f="note" ${dis}>${esc(t.note)}</textarea></label>
+    ${owner && (t.result || t.status !== 'todo') ? `<label class="f">Kết quả<textarea rows="2" data-f="result">${esc(t.result)}</textarea></label>` : ''}
     <section class="sec"><h3>Link</h3>${t.links.map(l => `<div class="lrow"><div class="lk"><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url)}</a>${linkNote(l) ? `<small>${esc(linkNote(l))}</small>` : ''}</div><button class="iconbtn" data-act="dellink" data-id="${l.id}" aria-label="Xoá link">${X}</button></div>`).join('')}
       <div class="addrow"><input type="url" id="tl-url" placeholder="https://" aria-label="Địa chỉ link"><input type="text" id="tl-note" placeholder="Ghi chú" aria-label="Ghi chú cho link"><button class="btn ghost" data-act="addlink">Thêm</button></div></section>
     ${talk}
     <div class="acts done"><button class="btn" data-act="doneedit">Xong</button></div>`;
 }
 function sheetProject(p) {
-  return `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button><span class="spacer"></span><button class="linkbtn" data-act="savetpl">${S.flash ? 'Đã lưu mẫu' : 'Lưu làm mẫu'}</button>${me().owner ? '<button class="linkbtn danger" data-act="delproject">Xoá</button>' : ''}</div>
+  return `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button><span class="spacer"></span><button class="linkbtn" data-act="savetpl" aria-label="Lưu làm mẫu">${S.flash ? I_OK + '<span class="lbl">Đã lưu mẫu</span>' : I_SAVE + '<span class="lbl">Lưu làm mẫu</span>'}</button>${me().owner ? '<button class="linkbtn danger" data-act="delproject">' + I_DEL + 'Xoá</button>' : ''}</div>
     <input type="text" class="ttl" data-pf="name" value="${esc(p.name)}" placeholder="Tên project" aria-label="Tên project">
     ${tplSelect('project', !p.name.trim())}
     <div class="fgrid">
@@ -743,7 +855,7 @@ function restoreHtml() {
 function accountHtml() {
   if (!Store.fb || !S.user) return '';
   const owner = me().owner, ms = S.people.filter(p => p.email && !p.owner);
-  return `<section class="sec"><h3>Tài khoản</h3><div class="lrow"><span class="spacer">${esc(me().name)} <small class="sub">${esc(S.user.email)}</small></span><button class="linkbtn" data-act="logout">Đăng xuất</button></div></section>` +
+  return `<section class="sec"><h3>Tài khoản</h3><div class="lrow"><span class="spacer">${esc(me().name)} <small class="sub">${esc(S.user.email)}</small></span><button class="linkbtn" data-act="logout">${I_OUT}Đăng xuất</button></div></section>` +
     (owner ? `<section class="sec"><h3>Người giao</h3>${ms.map(p => `<div class="lrow"><span class="spacer">${esc(p.name)} <small class="sub">${esc(p.email)}</small></span><button class="iconbtn" data-act="delmember" data-id="${esc(p.id)}" aria-label="Gỡ người giao">${X}</button></div>`).join('') || '<p class="empty">Chưa mời ai.</p>'}
       <div class="addrow"><input type="email" id="inv-email" placeholder="Email Google" aria-label="Email Google của người giao"><input type="text" id="inv-name" placeholder="Tên" aria-label="Tên người giao"><button class="btn ghost" data-act="invite">Mời</button></div>${S.invErr ? '<p class="empty">Email chưa đúng.</p>' : ''}</section>` : '');
 }
@@ -767,6 +879,8 @@ function renderNav() {
   const r = document.getElementById('role');
   const ac = document.getElementById('acct');
   r.hidden = !!Store.fb; ac.hidden = !(Store.fb && S.auth === 'in'); ac.textContent = Store.fb ? me().name : '';
+  const bn = document.getElementById('belln'), seenAt = S.loaded ? lastSeen() : 0, un = S.loaded ? notifs().filter(x => x.ts > seenAt).length : 0;
+  document.getElementById('bell').hidden = !!Store.fb && S.auth !== 'in'; bn.hidden = !un; bn.textContent = un > 9 ? '9+' : un;
   document.body.classList.toggle('gate', !!Store.fb && S.auth !== 'in');
   if (document.activeElement !== r) { r.innerHTML = S.people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.owner ? ' (tôi)' : ' (người giao)'}</option>`).join(''); r.value = S.me; }
 }
@@ -792,10 +906,10 @@ function renderBody() {
 function renderSheet() {
   const o = document.getElementById('overlay'), s = S.sheet;
   const t = s && s.kind === 'task' && task(s.id), p = s && s.kind === 'project' && proj(s.id);
-  const d = s && s.kind === 'data';
+  const d = s && (s.kind === 'data' || s.kind === 'notif');
   if (!t && !p && !d) { o.innerHTML = ''; S.sheet = null; return; }
   const top = o.querySelector('.sheet') ? o.querySelector('.sheet').scrollTop : 0;
-  o.innerHTML = `<div class="scrim" data-act="close"></div><aside class="sheet" role="dialog" aria-label="${t ? 'Chi tiết task' : p ? 'Sửa project' : 'Mẫu và dữ liệu'}">${t ? sheetTask(t) : p ? sheetProject(p) : sheetData()}</aside>`;
+  o.innerHTML = `<div class="scrim" data-act="close"></div><aside class="sheet" role="dialog" aria-label="${t ? 'Chi tiết task' : p ? 'Sửa project' : 'Mẫu và dữ liệu'}">${t ? sheetTask(t) : p ? sheetProject(p) : s.kind === 'notif' ? sheetNotif() : sheetData()}</aside>`;
   o.querySelector('.sheet').scrollTop = top;
 }
 function render() { renderMain(); renderSheet(); }
@@ -808,7 +922,7 @@ function dropProject(p) {
 }
 function closeSheet() {
   const s = S.sheet;
-  if (s && s.kind === 'task') { const t = task(s.id); if (t && !t.title.trim()) dropTask(t); }
+  if (s && s.kind === 'task') { const t = task(s.id); endEdit(t); if (t && !t.title.trim()) dropTask(t); }
   if (s && s.kind === 'project') { const p = proj(s.id); if (p && !p.name.trim()) dropProject(p); }
   S.sheet = null; S.newProj = false; S.flash = false; render();
 }
@@ -827,7 +941,7 @@ function addLink(t) {
   if (!safeUrl(u)) return document.getElementById('tl-url').focus();
   t.links.push({ id: uid(), url: u, note: document.getElementById('tl-note').value.trim() }); saveT(t); renderSheet();
 }
-function addComment(t) { const i = document.getElementById('cm-text'), v = i.value.trim(); if (v) { t.comments.push({ who: S.me, at: stamp(), text: v }); saveT(t); renderSheet(); } }
+function addComment(t) { const i = document.getElementById('cm-text'), v = i.value.trim(); if (v) { t.comments.push({ who: S.me, at: stamp(), ts: Date.now(), text: v }); saveT(t); renderSheet(); } }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
@@ -836,6 +950,8 @@ document.addEventListener('click', e => {
   else if (a === 'logout') logout();
   else if (a === 'view') { S.view = el.dataset.view; S.openProject = null; try { history.replaceState(null, '', '#' + S.view); } catch (_) {} window.scrollTo(0, 0); renderMain(); }
   else if (!S.loaded) return;
+  else if (a === 'notif') { S.sheet = { kind: 'notif', since: lastSeen() }; markSeen(Date.now()); render(); }
+  else if (a === 'askpush') { Notification.requestPermission().then(() => renderSheet(), () => {}); }
   else if (a === 'open') { S.flash = false; S.sheet = { kind: 'task', id }; renderSheet(); }
   else if (a === 'data' || a === 'account') { S.imp.projectId = S.openProject || ''; S.imp.assigner = S.me; S.expErr = false; S.restore = null; S.restored = 0; S.invErr = false; S.sheet = { kind: 'data' }; renderSheet(); }
   else if (a === 'savetpl') { const sp = S.sheet && S.sheet.kind === 'project' && proj(S.sheet.id); if (cur) saveTemplate('task', cur.title, pick(cur)); else if (sp) saveProjectTpl(sp); }
@@ -846,13 +962,17 @@ document.addEventListener('click', e => {
   else if (a === 'delmember' && me().owner) { S.people = S.people.filter(p => p.id !== id); removeDoc('people', id); renderSheet(); }
   else if (a === 'expcsv') exportCsv();
   else if (a === 'expjson') exportJson();
-  else if (a === 'toggle') { const t = task(id); const to = t && t.status === 'done' ? 'todo' : 'done'; if (t && canSt(t, to)) setStatus(t, to); render(); }
+  else if (a === 'toggle') { const t = task(id); if (t) changeSt(t, t.status === 'done' ? 'todo' : 'done'); render(); }
   else if (a === 'close') closeSheet();
-  else if (a === 'edittask' && cur) { S.sheet.edit = true; renderSheet(); }
-  else if (a === 'doneedit' && cur) { if (!cur.title.trim()) closeSheet(); else { S.sheet.edit = false; S.newProj = false; S.flash = false; renderSheet(); document.querySelector('.sheet').scrollTop = 0; } }
+  else if (a === 'edittask' && cur) { S.sheet.edit = true; S.sheet.sig = editSig(cur); renderSheet(); }
+  else if (a === 'doneedit' && cur) { if (!cur.title.trim()) closeSheet(); else { endEdit(cur); S.sheet.edit = false; S.newProj = false; S.flash = false; renderSheet(); document.querySelector('.sheet').scrollTop = 0; } }
   else if (a === 'new') { const t = newTask(Object.assign({ projectId: el.dataset.project || '' }, S.view === 'lich' ? { due: S.calDay } : {})); S.sheet = { kind: 'task', id: t.id, edit: true }; render(); const i = document.querySelector('.ttl'); if (i) i.focus(); }
   else if (a === 'del' && cur) { dropTask(cur); S.sheet = null; render(); }
-  else if (a === 'setst' && cur) { if (canSt(cur, el.dataset.st)) setStatus(cur, el.dataset.st); render(); }
+  else if (a === 'setst' && cur) { changeSt(cur, el.dataset.st); render(); }
+  else if (a === 'asksubmit' && cur) { S.sheet.submit = true; renderSheet(); const i = document.getElementById('rs-text'); if (i) i.focus(); }
+  else if (a === 'cancelsubmit') { S.sheet.submit = false; renderSheet(); }
+  else if (a === 'dosubmit' && cur) { cur.result = document.getElementById('rs-text').value.trim(); S.sheet.submit = false; changeSt(cur, 'review'); render(); }
+  else if (a === 'undo') { const u = S.undo, t = u && task(u.id); S.undo = null; toast(''); if (t && canSt(t, u.prev)) setStatus(t, u.prev); render(); }
   else if (a === 'showdone') { S.showDone = !S.showDone; renderMain(); }
   else if (a === 'addlink' && cur) addLink(cur);
   else if (a === 'dellink' && cur) { cur.links = cur.links.filter(l => l.id !== id); saveT(cur); renderSheet(); }
