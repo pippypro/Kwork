@@ -96,6 +96,13 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .quick { display: flex; gap: 8px; margin-bottom: 12px; }
 .quick input { border-radius: var(--r-pill); padding-left: 16px; }
 
+.lcell { position: relative; min-width: 0; } .lcell .lcard { padding-right: 46px; } .lcell .iconbtn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+.tile .lcard { background: var(--card); } .tile .lcard:hover { background: var(--field); }
+.tile .lgroup { margin: 10px 0 6px; }
+.thead { display: flex; align-items: center; gap: 8px; } .thead h2 { margin: 0; } .thead + * { margin-top: 10px; }
+.pnote { font-size: 15px; line-height: 1.5; }
+.linkbtn[data-act="showdone"] { width: fit-content; align-self: flex-start; }
+@media (min-width: 1100px) { .board { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: visible; } .board .col { flex: none; min-width: 0; } }
 .board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; scroll-snap-type: x proximity; }
 .col { flex: 0 0 240px; background: var(--tile); border-radius: 20px; padding: 12px; min-height: 120px; scroll-snap-align: start; }
 .col.over { outline: 2px solid var(--accent); }
@@ -672,14 +679,15 @@ function viewProjects() {
 }
 function viewProject(p) {
   const ts = S.tasks.filter(t => t.projectId === p.id), open = ts.filter(t => !closed(t)), done = ts.filter(closed);
-  const links = PLINK_GROUPS.map(g => { const l = p.links.filter(x => x.group === g); return l.length ? `<div class="lgroup">${g}</div>` + l.map(x => `<div class="lrow"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a><button class="iconbtn" data-act="delplink" data-id="${x.id}" aria-label="Xoá link">${X}</button></div>`).join('') : ''; }).join('');
+  const links = PLINK_GROUPS.map(g => { const l = p.links.filter(x => x.group === g); return l.length ? `<div class="lgroup">${g}</div><div class="lcards">` + l.map(x => `<div class="lcell"><a class="lcard" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener" title="${esc(x.url)}">${LINK}<span><b>${esc(x.name || shortUrl(x.url))}</b><small>${esc(hostOf(x.url))}</small></span></a><button class="iconbtn" data-act="delplink" data-id="${x.id}" aria-label="Xoá link">${X}</button></div>`).join('') + '</div>' : ''; }).join('');
+  const noteEdit = S.noteEdit === p.id || !p.notes;
   return `<div class="head"><button class="linkbtn" data-act="backprojects">${I_BACK}Project</button></div>
     <div class="head"><div><h1><span class="dot" style="background:${p.color};width:12px;height:12px"></span>${esc(p.name)}</h1><p class="sub">${esc(p.status)}${p.start ? ' · từ ' + p.start.slice(8) + '/' + p.start.slice(5, 7) : ''}</p></div>
       <button class="iconbtn" data-act="editproject" data-id="${p.id}" aria-label="Sửa project">${EDIT}</button><span class="spacer"></span><button class="btn ghost" data-act="new" data-project="${p.id}">+ Task</button></div>
     <div class="stack">${group('Đang mở', open) || '<section class="tile"><h2>Đang mở</h2><p class="empty">Chưa có task nào.</p></section>'}${group('Đã hoàn thành', done, '', byDone)}
       <section class="tile"><h2>Link</h2>${links || '<p class="empty">Chưa có link nào.</p>'}
         <div class="addrow"><input type="text" id="pl-name" placeholder="Tên link" aria-label="Tên link"><input type="url" id="pl-url" placeholder="https://" aria-label="Địa chỉ link"><select id="pl-group" aria-label="Nhóm link">${opts(PLINK_GROUPS.map(g => [g, g]), '')}</select><button class="btn ghost" data-act="addplink">Thêm</button></div></section>
-      <section class="tile"><h2>Ghi chú</h2><textarea rows="5" data-pnote="${p.id}" placeholder="Thông tin cần tra lại về sau" aria-label="Ghi chú project">${esc(p.notes)}</textarea></section></div>`;
+      <section class="tile"><div class="thead"><h2>Ghi chú</h2><span class="spacer"></span>${p.notes ? `<button class="linkbtn" data-act="editnote">${S.noteEdit === p.id ? I_OK + 'Xong' : EDIT + 'Sửa'}</button>` : ''}</div>${noteEdit ? `<textarea rows="5" data-pnote="${p.id}" placeholder="Thông tin cần tra lại về sau" aria-label="Ghi chú project">${esc(p.notes)}</textarea>` : `<div class="vtext pnote">${rich(p.notes)}</div>`}</section></div>`;
 }
 
 function sheetTask(t) {
@@ -710,7 +718,6 @@ function sheetTask(t) {
   return `${head}
     <input type="text" class="ttl" data-f="title" value="${esc(t.title)}" placeholder="Tên task" aria-label="Tên task" ${dis}>
     ${tplSelect('task', can && !t.title.trim())}
-    ${acts ? `<div class="acts">${acts}</div>` : ''}
     <div class="fgrid">
       <label class="f">Trạng thái<select data-f="status" ${owner ? '' : 'disabled'}>${opts(STATUS.map(s => [s.id, s.name]), t.status)}</select></label>
       <label class="f">Project<select data-f="projectId" ${dis}>${opts(S.projects.map(p => [p.id, p.name]), S.newProj ? '' : t.projectId, 'Không thuộc project')}<option value="__new" ${S.newProj ? 'selected' : ''}>+ Project mới</option></select></label>
@@ -724,7 +731,6 @@ function sheetTask(t) {
     ${owner && (t.result || t.status !== 'todo') ? `<label class="f">Kết quả<textarea rows="2" data-f="result">${esc(t.result)}</textarea></label>` : ''}
     <section class="sec"><h3>Link</h3>${t.links.map(l => `<div class="lrow"><div class="lk"><a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url)}</a>${linkNote(l) ? `<small>${esc(linkNote(l))}</small>` : ''}</div><button class="iconbtn" data-act="dellink" data-id="${l.id}" aria-label="Xoá link">${X}</button></div>`).join('')}
       <div class="addrow"><input type="url" id="tl-url" placeholder="https://" aria-label="Địa chỉ link"><input type="text" id="tl-note" placeholder="Ghi chú" aria-label="Ghi chú cho link"><button class="btn ghost" data-act="addlink">Thêm</button></div></section>
-    ${talk}
     <div class="acts done"><button class="btn" data-act="doneedit">Xong</button></div>`;
 }
 function sheetProject(p) {
@@ -1016,7 +1022,8 @@ document.addEventListener('click', e => {
   else if (a === 'calprev' || a === 'calnext') { const d = new Date(S.cal.y, S.cal.m + (a === 'calnext' ? 1 : -1), 1); S.cal = { y: d.getFullYear(), m: d.getMonth() }; renderMain(); }
   else if (a === 'caltoday') { const d = new Date(); S.cal = { y: d.getFullYear(), m: d.getMonth() }; S.calDay = TODAY; renderMain(); }
   else if (a === 'calday') { S.calDay = el.dataset.day; renderMain(); }
-  else if (a === 'openproject') { S.openProject = id; window.scrollTo(0, 0); renderMain(); }
+  else if (a === 'editnote' && cp) { S.noteEdit = S.noteEdit === cp.id ? null : cp.id; renderMain(); }
+  else if (a === 'openproject') { S.noteEdit = null; S.openProject = id; window.scrollTo(0, 0); renderMain(); }
   else if (a === 'backprojects') { S.openProject = null; renderMain(); }
   else if (a === 'newproject') { const p = Object.assign({ id: uid() }, projectDefaults(), { color: PCOLORS[S.projects.length % PCOLORS.length], start: TODAY }); S.projects.push(p); saveP(p); S.sheet = { kind: 'project', id: p.id }; render(); const i = document.querySelector('.ttl'); if (i) i.focus(); }
   else if (a === 'pcolor') { const sp = S.sheet && S.sheet.kind === 'project' && proj(S.sheet.id); if (sp) { sp.color = el.dataset.c; saveP(sp); render(); } }
@@ -1033,7 +1040,7 @@ document.addEventListener('input', e => {
   else if (el.id === 'imp-text') { impParse(el.value); document.getElementById('imp-out').innerHTML = impHtml(); }
   else if (el.dataset.f && cur && el.type !== 'checkbox' && el.type !== 'date' && el.tagName !== 'SELECT') { cur[el.dataset.f] = el.value; saveT(cur, true); renderMain(); }
   else if (el.dataset.pf && sp && el.tagName !== 'SELECT') { sp[el.dataset.pf] = el.value; saveP(sp, true); renderMain(); }
-  else if (el.dataset.pnote && proj(el.dataset.pnote)) { const p = proj(el.dataset.pnote); p.notes = el.value; saveP(p, true); }
+  else if (el.dataset.pnote && proj(el.dataset.pnote)) { const p = proj(el.dataset.pnote); S.noteEdit = p.id; p.notes = el.value; saveP(p, true); }
 });
 document.addEventListener('change', e => {
   const el = e.target, cur = curTask(), f = el.dataset.f, sp = S.sheet && S.sheet.kind === 'project' ? proj(S.sheet.id) : null;
