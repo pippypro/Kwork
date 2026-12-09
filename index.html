@@ -80,14 +80,23 @@ main { padding-top: 20px; padding-bottom: 110px; }
 
 .row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; min-width: 0; }
 .tile > h2 + .row, .rows > .row:first-child { border-top: 0; }
-.row:hover .rt { color: var(--link); }
+.row:hover .rtt { color: var(--link); }
 .chk { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--bar); display: inline-flex; align-items: center; justify-content: center; }
 .chk:hover { border-color: var(--accent); }
 .chk.on { background: var(--accent); border-color: var(--accent); }
 .chk.on::after { content: ""; width: 9px; height: 5px; border: solid var(--on-accent); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px,-1px); }
 .rmain { flex: 1; min-width: 0; }
-.rt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row.done .rt { color: var(--ink2); text-decoration: line-through; }
+.rt { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rtt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .rt .tag, .rt .urg { flex: none; }
+.next { flex: none; min-height: 32px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--accent); color: var(--link); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.next:hover { background: var(--accent); color: var(--on-accent); }
+.sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.sum div { background: var(--tile); border-radius: 18px; padding: 12px 16px; min-width: 0; }
+.sum b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.sum span { font-size: 12px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.sum .od b { color: var(--over); }
+@media (max-width: 600px) { .sum div { padding: 10px 12px; } .sum b { font-size: 20px; } }
+.row.done .rtt { color: var(--ink2); text-decoration: line-through; }
 .rm { font-size: 12px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od { color: var(--over); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
@@ -578,10 +587,17 @@ const addDays = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDat
 function row(t, drag) {
   const p = proj(t.projectId);
   return `<div class="row ${closed(t) ? 'done' : ''}" ${drag && canMove(t) ? 'draggable="true"' : ''} data-act="open" data-id="${t.id}" role="button" tabindex="0">
-    <button class="chk ${t.status === 'done' ? 'on' : ''}" data-act="toggle" data-id="${t.id}" aria-label="Đánh dấu hoàn thành"></button>
-    <div class="rmain"><div class="rt">${t.urgent ? '<span class="urg">Gấp</span>' : ''}${esc(t.title) || 'Chưa đặt tên'}</div>
+    <div class="rmain"><div class="rt">${t.urgent ? '<span class="urg">Gấp</span>' : ''}<span class="rtt">${esc(t.title) || 'Chưa đặt tên'}</span>${stTag(t.status)}</div>
     <div class="rm">${p ? `<span class="dot" style="background:${p.color}"></span>${esc(p.name)} · ` : ''}${esc(person(t.assigner).name)}${t.status === 'done' && t.doneAt ? ' · Hoàn thành ' + dm(t.doneAt) : t.due ? ` · <span class="${overdue(t) ? 'od' : ''}">${dueLabel(t)}</span>` : ''}</div></div>
-    ${stTag(t.status)}</div>`;
+    ${nextBtn(t)}</div>`;
+}
+/* Nút bước kế tiếp trên dòng: việc của chính tôi thì hoàn thành luôn; việc người khác giao đi qua Bắt đầu rồi Gửi duyệt. */
+function nextBtn(t) {
+  const b = (act, label, st) => `<button class="next" data-act="${act}" data-id="${t.id}" ${st ? `data-st="${st}"` : ''}>${label}</button>`;
+  if (!me().owner) return t.assigner === S.me && t.status === 'review' ? b('open', 'Duyệt') : '';
+  if (t.status === 'done' || t.status === 'review') return '';
+  if (t.assigner === 'me') return b('rownext', 'Hoàn thành', 'done');
+  return t.status === 'doing' ? b('rowsubmit', 'Gửi duyệt') : b('rownext', 'Bắt đầu', 'doing');
 }
 function group(title, list, cls, sorter, drag) {
   if (!list.length) return '';
@@ -593,14 +609,17 @@ function viewToday() {
   let html;
   if (me().owner) {
     const wk = day(7);
-    html = `<div class="quick"><input type="text" id="quick" placeholder="Thêm nhanh task" aria-label="Thêm nhanh task"></div><div class="stack">` +
+    const cnt = f => open.filter(f).length, od = cnt(overdue);
+    html = `<div class="sum"><div><b>${cnt(t => t.due === TODAY)}</b><span>Hôm nay</span></div><div class="${od ? 'od' : ''}"><b>${od}</b><span>Quá hạn</span></div><div><b>${cnt(t => t.status === 'fix')}</b><span>Cần sửa</span></div><div><b>${cnt(t => t.status === 'review')}</b><span>Chờ duyệt</span></div></div>
+    <div class="quick"><input type="text" id="quick" placeholder="Thêm nhanh task" aria-label="Thêm nhanh task"></div><div class="stack">` +
       group('Cần sửa', open.filter(t => t.status === 'fix')) +
       group('Quá hạn', open.filter(t => t.status !== 'fix' && overdue(t)), 'od') +
       group('Hôm nay', open.filter(t => t.status !== 'fix' && t.due === TODAY)) +
       group('7 ngày tới', open.filter(t => t.status !== 'fix' && t.due > TODAY && t.due <= wk)) + '</div>';
   } else {
     const mine = S.tasks.filter(t => t.assigner === S.me);
-    html = '<div class="stack">' + group('Chờ tôi duyệt', mine.filter(t => t.status === 'review')) +
+    html = `<div class="sum"><div><b>${mine.filter(t => t.status === 'review').length}</b><span>Chờ tôi duyệt</span></div><div><b>${mine.filter(t => !closed(t) && t.status !== 'review').length}</b><span>Đang thực hiện</span></div><div class="${mine.some(overdue) ? 'od' : ''}"><b>${mine.filter(overdue).length}</b><span>Quá hạn</span></div><div><b>${mine.filter(closed).length}</b><span>Hoàn thành</span></div></div>` +
+      '<div class="stack">' + group('Chờ tôi duyệt', mine.filter(t => t.status === 'review')) +
       group('Đang thực hiện', mine.filter(t => !closed(t) && t.status !== 'review')) +
       group('Đã hoàn thành', mine.filter(t => t.status === 'done'), '', byDone) + '</div>';
   }
@@ -1004,6 +1023,8 @@ document.addEventListener('click', e => {
   else if (a === 'expcsv') exportCsv();
   else if (a === 'expjson') exportJson();
   else if (a === 'toggle') { const t = task(id); if (t) changeSt(t, t.status === 'done' ? 'todo' : 'done'); render(); }
+  else if (a === 'rownext') { const t = task(id); if (t) changeSt(t, el.dataset.st); render(); }
+  else if (a === 'rowsubmit') { S.flash = false; S.sheet = { kind: 'task', id, submit: true }; renderSheet(); const i = document.getElementById('rs-text'); if (i) i.focus(); }
   else if (a === 'close') closeSheet();
   else if (a === 'edittask' && cur) { S.sheet.edit = true; S.sheet.sig = editSig(cur); renderSheet(); }
   else if (a === 'doneedit' && cur) { if (!cur.title.trim()) closeSheet(); else { endEdit(cur); S.sheet.edit = false; S.newProj = false; S.flash = false; renderSheet(); document.querySelector('.sheet').scrollTop = 0; } }
