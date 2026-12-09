@@ -112,6 +112,18 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .pnote { font-size: 15px; line-height: 1.5; }
 .linkbtn[data-act="showdone"] { width: fit-content; align-self: flex-start; }
 @media (min-width: 1100px) { .board { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: visible; } .board .col { flex: none; min-width: 0; } }
+.ktabs { display: none; }
+@media (max-width: 700px) {
+  .ktabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; padding-bottom: 2px; }
+  .ktabs button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: var(--r-pill); background: var(--tile); font-size: 13px; color: var(--ink2); white-space: nowrap; }
+  .ktabs button[aria-current] { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .filters input { flex: 1 1 100%; } .filters select { flex: 1 1 0; min-width: 0; }
+}
+.filters .pill { min-height: 38px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-pill); background: var(--tile); }
+.seg button { min-height: 30px; padding: 0 14px; border-radius: var(--r-pill); font-size: 14px; color: var(--ink2); }
+.seg button[aria-current] { background: var(--sheet); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
+.pnext { font-size: 13px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
 .board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; scroll-snap-type: x proximity; }
 .col { flex: 0 0 240px; background: var(--tile); border-radius: 20px; padding: 12px; min-height: 120px; scroll-snap-align: start; }
 .col.over { outline: 2px solid var(--accent); }
@@ -136,8 +148,8 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .more { font-size: 11px; color: var(--ink2); }
 .chips { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 
-.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.pcard { text-align: left; background: var(--tile); border-radius: var(--r-tile); padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.pcard { text-align: left; background: var(--tile); border-radius: var(--r-tile); padding: 24px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .pcard:hover h2 { color: var(--link); }
 .prog { height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; margin-top: 8px; }
 .prog i { display: block; height: 100%; background: var(--c, var(--accent)); border-radius: 3px; }
@@ -280,7 +292,7 @@ iframe.media { width: 100%; aspect-ratio: 16 / 9; border: 0; max-height: none; }
   <select class="pill role" id="role" aria-label="Đang xem với vai"></select>
   <button class="iconbtn bell" id="bell" data-act="notif" aria-label="Thông báo"><svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3zM6.5 14h3"/></svg><span class="badge" id="belln" hidden></span></button>
   <button class="acct" id="acct" data-act="account" aria-label="Tài khoản" hidden></button>
-  <button class="iconbtn" data-act="data" aria-label="Mẫu và dữ liệu"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+  <button class="iconbtn" data-act="data" aria-label="Mẫu, dữ liệu, tài khoản"><svg viewBox="0 0 16 16"><path d="M2.5 5h6M12.5 5h1M2.5 11h1M7.5 11h6"/><circle cx="10.5" cy="5" r="1.8"/><circle cx="5.5" cy="11" r="1.8"/></svg></button>
   <button class="btn" data-act="new">+ Task</button>
 </div></header>
 <main class="gutter"><div class="inner" id="main"></div></main>
@@ -342,7 +354,7 @@ const S = {
   loaded: false, mode: 'loading', slow: false, err: false, got: {},
   people: [OWNER], projects: [], tasks: [], templates: [],
   imp: { text: '', rows: [], map: [], projectId: '', assigner: 'me' }, flash: false, expErr: false,
-  seen: {}, pushed: Date.now(),
+  seen: {}, pushed: Date.now(), kcol: 'todo', noteEdit: null,
   auth: null, authErr: '', user: null, restore: null, restored: 0, invErr: false
 };
 const taskDefaults = () => ({ title: '', body: '', projectId: '', due: '', time: '', links: [], note: '', assigner: 'me', status: 'todo', urgent: false, doneAt: '', result: '', comments: [], history: [] });
@@ -655,12 +667,12 @@ function viewKanban() {
   const all = filtered().sort(byDue);
   const cols = STATUS.map(s => {
     const list = all.filter(t => t.status === s.id && (s.id !== 'done' || !t.doneAt || t.doneAt >= day(-30)));
-    return `<div class="col" data-col="${s.id}"><h3><span class="dot" style="background:${s.c}"></span>${s.name} <small>${list.length}</small></h3>` +
+    return `<div class="col ${s.id === S.kcol ? 'on' : ''}" data-col="${s.id}"><h3><span class="dot" style="background:${s.c}"></span>${s.name} <small>${list.length}</small></h3>` +
       list.map(t => { const p = proj(t.projectId); return `<div class="card" draggable="${me().owner}" data-act="open" data-id="${t.id}" role="button" tabindex="0">
         <div class="ct">${t.urgent ? '<span class="urg">Gấp</span>' : ''}${esc(t.title) || 'Chưa đặt tên'}</div>
-        <div class="cm"><span>${p ? `<span class="dot" style="background:${p.color}"></span>${esc(p.name)}` : esc(person(t.assigner).name)}</span><span class="${overdue(t) ? 'od' : ''}">${dueLabel(t)}</span></div></div>`; }).join('') + '</div>';
+        <div class="cm"><span>${p ? `<span class="dot" style="background:${p.color}"></span>${esc(p.name)} · ` : ''}${esc(person(t.assigner).name)}</span><span class="${overdue(t) ? 'od' : ''}">${dueLabel(t)}</span></div></div>`; }).join('') + '</div>';
   }).join('');
-  return `<div class="head"><h1>Kanban</h1></div>${filterBar(false)}<div class="board" id="listbody">${cols}</div>`;
+  return `<div class="head"><h1>Kanban</h1></div>${filterBar(false)}<div class="ktabs">${STATUS.map(s => `<button data-act="kcol" data-col="${s.id}" ${s.id === S.kcol ? 'aria-current="true"' : ''}><span class="dot" style="background:${s.c}"></span>${s.name}</button>`).join('')}</div><div class="board" id="listbody">${cols}</div>`;
 }
 
 function viewCal() {
@@ -690,9 +702,11 @@ function viewProjects() {
   if (S.openProject && proj(S.openProject)) return viewProject(proj(S.openProject));
   const cards = S.projects.map(p => {
     const ts = S.tasks.filter(t => t.projectId === p.id), dn = ts.filter(t => t.status === 'done').length, od = ts.filter(overdue).length;
+    const nx = ts.filter(t => !closed(t) && t.due).sort(byDue)[0];
     return `<button class="pcard" data-act="openproject" data-id="${p.id}"><span class="sub"><span class="dot" style="background:${p.color}"></span>${esc(p.status)}</span><h2>${esc(p.name)}</h2>
       <span class="sub">${dn}/${ts.length} task hoàn thành${od ? ` · <span class="od">${od} quá hạn</span>` : ''}</span>
-      <span class="prog" style="--c:${p.color}"><i style="width:${ts.length ? Math.round(dn / ts.length * 100) : 0}%"></i></span></button>`;
+      <span class="prog" style="--c:${p.color}"><i style="width:${ts.length ? Math.round(dn / ts.length * 100) : 0}%"></i></span>
+      ${nx ? `<span class="pnext"><span class="${overdue(nx) ? 'od' : ''}">${dueLabel(nx)}</span> · ${esc(nx.title)}</span>` : ''}</button>`;
   }).join('');
   return `<div class="head"><h1>Project</h1><span class="spacer"></span><button class="btn ghost" data-act="newproject">+ Project</button></div><div class="pgrid">${cards}</div>`;
 }
@@ -922,13 +936,15 @@ function accountHtml() {
 function sheetData() {
   const tl = kind => tpls(kind).map(x => `<div class="lrow"><span class="spacer">${esc(x.name)}${kind === 'project' ? ` <small class="sub">${((x.data || {}).tasks || []).length} task</small>` : ''}</span><button class="iconbtn" data-act="deltpl" data-id="${x.id}" aria-label="Xoá mẫu">${X}</button></div>`).join('') || '<p class="empty">Chưa có mẫu nào.</p>';
   const canSave = Store.dl || !(window.claude && window.claude.use);
-  return `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button><h2>Mẫu và dữ liệu</h2></div>
-    ${accountHtml()}
+  const hasAcc = !!(Store.fb && S.user), tabs = [['mau', 'Mẫu'], ['du-lieu', 'Dữ liệu']].concat(hasAcc ? [['tai-khoan', 'Tài khoản']] : []);
+  const tab = tabs.some(x => x[0] === S.sheet.tab) ? S.sheet.tab : 'mau';
+  return `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button><div class="seg" role="tablist">${tabs.map(x => `<button data-act="stab" data-tab="${x[0]}" role="tab" ${x[0] === tab ? 'aria-current="true"' : ''}>${x[1]}</button>`).join('')}</div></div>
+    ${tab === 'tai-khoan' ? accountHtml() : tab === 'mau' ? `
     <section class="sec"><h3>Mẫu task</h3>${tl('task')}</section>
-    <section class="sec"><h3>Mẫu project</h3>${tl('project')}</section>
+    <section class="sec"><h3>Mẫu project</h3>${tl('project')}</section>` : `
     <section class="sec"><h3>Nhập từ Excel</h3><textarea rows="4" id="imp-text" placeholder="Dán các dòng copy từ Excel" aria-label="Dán các dòng copy từ Excel">${esc(S.imp.text)}</textarea><div id="imp-out">${impHtml()}</div></section>
     <section class="sec"><h3>Xuất dữ liệu</h3>${canSave && !S.expErr ? '<div class="acts"><button class="btn ghost" data-act="expcsv">Tải file Excel (CSV)</button><button class="btn ghost" data-act="expjson">Tải bản sao lưu</button></div>' : '<p class="empty">Không tải được file ở chế độ xem này.</p>'}</section>
-    ${Store.db && me().owner ? restoreHtml() : ''}`;
+    ${Store.db && me().owner ? restoreHtml() : ''}`}`;
 }
 
 const VIEWFN = { 'hom-nay': viewToday, 'danh-sach': viewList, 'kanban': viewKanban, 'lich': viewCal, 'project': viewProjects };
@@ -1013,7 +1029,7 @@ document.addEventListener('click', e => {
   else if (a === 'notif') { S.sheet = { kind: 'notif', since: lastSeen() }; markSeen(Date.now()); render(); }
   else if (a === 'askpush') { Notification.requestPermission().then(() => renderSheet(), () => {}); }
   else if (a === 'open') { S.flash = false; S.sheet = { kind: 'task', id }; renderSheet(); }
-  else if (a === 'data' || a === 'account') { S.imp.projectId = S.openProject || ''; S.imp.assigner = S.me; S.expErr = false; S.restore = null; S.restored = 0; S.invErr = false; S.sheet = { kind: 'data' }; renderSheet(); }
+  else if (a === 'data' || a === 'account') { S.imp.projectId = S.openProject || ''; S.imp.assigner = S.me; S.expErr = false; S.restore = null; S.restored = 0; S.invErr = false; S.sheet = { kind: 'data', tab: a === 'account' ? 'tai-khoan' : 'mau' }; renderSheet(); }
   else if (a === 'savetpl') { const sp = S.sheet && S.sheet.kind === 'project' && proj(S.sheet.id); if (cur) saveTemplate('task', cur.title, pick(cur)); else if (sp) saveProjectTpl(sp); }
   else if (a === 'deltpl') { S.templates = S.templates.filter(x => x.id !== id); removeDoc('templates', id); renderSheet(); }
   else if (a === 'doimport') doImport();
@@ -1025,6 +1041,8 @@ document.addEventListener('click', e => {
   else if (a === 'toggle') { const t = task(id); if (t) changeSt(t, t.status === 'done' ? 'todo' : 'done'); render(); }
   else if (a === 'rownext') { const t = task(id); if (t) changeSt(t, el.dataset.st); render(); }
   else if (a === 'rowsubmit') { S.flash = false; S.sheet = { kind: 'task', id, submit: true }; renderSheet(); const i = document.getElementById('rs-text'); if (i) i.focus(); }
+  else if (a === 'stab' && S.sheet) { S.sheet.tab = el.dataset.tab; renderSheet(); }
+  else if (a === 'kcol') { S.kcol = el.dataset.col; const b = document.querySelector('.board'), c = b && b.querySelector('.col[data-col="' + S.kcol + '"]'); document.querySelectorAll('.ktabs button').forEach(x => x.dataset.col === S.kcol ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); if (c) b.scrollTo({ left: c.offsetLeft - b.offsetLeft, behavior: 'smooth' }); }
   else if (a === 'close') closeSheet();
   else if (a === 'edittask' && cur) { S.sheet.edit = true; S.sheet.sig = editSig(cur); renderSheet(); }
   else if (a === 'doneedit' && cur) { if (!cur.title.trim()) closeSheet(); else { endEdit(cur); S.sheet.edit = false; S.newProj = false; S.flash = false; renderSheet(); document.querySelector('.sheet').scrollTop = 0; } }
