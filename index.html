@@ -141,6 +141,38 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .f > * { font-size: 15px; color: var(--ink); }
 .f.check { flex-direction: row; align-items: center; gap: 8px; font-size: 15px; color: var(--ink); padding-top: 18px; }
 .f.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.sheet { --tile: color-mix(in srgb, var(--ink) 8%, var(--sheet)); }
+.sheet:has(.tcols) { width: min(980px, calc(100% - 24px)); }
+.tcols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.tmain, .tside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tmain .vttl { font-size: 26px; }
+.tside { border-left: 1px solid var(--line); padding-left: 24px; font-size: 14px; }
+.tside .addrow { flex-wrap: nowrap; } .tside .addrow input { min-width: 0; flex: 1 1 0; }
+@media (max-width: 800px) { .tcols { grid-template-columns: minmax(0, 1fr); gap: 18px; } .tside { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; } .tmain .vttl { font-size: 22px; } }
+.sheet:has(.tcols) { padding: 20px; }
+@media (min-width: 801px) { .tcols { min-height: min(620px, calc(100dvh - 90px)); align-items: stretch; } }
+.tmain { padding: 0 4px 0 4px; }
+.tmain .sh { top: -20px; }
+.tmain .acts.big { margin: auto 0 0; padding: 12px 0 0; bottom: 0; }
+.steps { display: flex; gap: 6px; list-style: none; margin: 2px 0 0; padding: 0; }
+.steps li { flex: 1; min-width: 0; padding-top: 9px; border-top: 4px solid var(--tile); border-radius: 2px; font-size: 12px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.steps li.past { border-color: color-mix(in srgb, var(--accent) 45%, var(--sheet)); }
+.steps li.on { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.steps li.on.bad { border-color: var(--over); color: var(--over); }
+.meta.mchips { gap: 6px; } .meta.mchips > span:not(.tag) { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: var(--r-pill); background: var(--tile); color: var(--ink); font-size: 13px; }
+.meta.mchips > span.od { color: var(--over); background: color-mix(in srgb, var(--over) 14%, transparent); }
+.meta.mchips svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tcols .tside { border: 0; padding: 16px; border-radius: 20px; background: var(--tile); align-self: stretch; }
+.tside .cmt { background: var(--sheet); }
+.cmt { max-width: 92%; width: fit-content; border-radius: 16px 16px 16px 4px; }
+.cmt.mine { margin-left: auto; background: var(--accent) !important; color: var(--on-accent); border-radius: 16px 16px 4px 16px; }
+.cmt.mine small { color: inherit; opacity: 0.8; } .cmt.mine a { color: inherit; text-decoration: underline; }
+.tside input { background: var(--sheet); }
+details.hbox summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink2); list-style: none; display: flex; align-items: center; gap: 6px; }
+details.hbox summary::-webkit-details-marker { display: none; }
+details.hbox summary::after { content: '›'; transition: transform 0.15s; } details.hbox[open] summary::after { transform: rotate(90deg); }
+details.hbox .hist { margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--line); }
+@media (max-width: 800px) { .tcols .tside { border: 0; padding: 16px; } }
 .vttl { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 4px 0 0; overflow-wrap: anywhere; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--ink2); font-size: 14px; }
 .meta .od { color: #D70015; }
@@ -167,7 +199,7 @@ iframe.media { width: 100%; aspect-ratio: 16 / 9; border: 0; max-height: none; }
 .vbody { background: var(--tile); border-radius: 18px; padding: 16px 18px; font-size: 17px; line-height: 1.5; color: var(--ink); }
 .acts.big { position: sticky; bottom: 0; margin: auto -24px 0; padding: 12px 24px 20px; background: var(--sheet); flex-wrap: nowrap; }
 .acts.big .btn { flex: 1; min-height: 52px; font-size: 17px; font-weight: 600; }
-.sheet:has(.acts.big) { padding-bottom: 0; }
+.sheet:has(> .acts.big) { padding-bottom: 0; }
 @media (max-width: 600px) { .acts.big { margin: auto -16px 0; padding: 12px 16px 16px; } }
 .sec h3 { font-size: 13px; font-weight: 600; color: var(--ink2); margin: 0 0 6px; }
 .note { background: color-mix(in srgb, #F08A00 14%, transparent); }
@@ -660,18 +692,21 @@ function sheetTask(t) {
   else if (!owner && t.assigner === S.me && t.status === 'review') acts = `<button class="btn" data-act="setst" data-st="done">Duyệt hoàn thành</button><button class="btn ghost" data-act="setst" data-st="fix">Yêu cầu sửa</button>`;
   const submit = owner && S.sheet.submit && t.status === 'doing';
   const head = `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button>${stTag(t.status)}${t.assigner !== S.me ? `<small class="sub by">${esc(person(t.assigner).name)} giao</small>` : ''}<span class="spacer"></span>${edit ? `<button class="linkbtn" data-act="savetpl" aria-label="Lưu làm mẫu">${S.flash ? I_OK + '<span class="lbl">Đã lưu mẫu</span>' : I_SAVE + '<span class="lbl">Lưu làm mẫu</span>'}</button><button class="linkbtn danger" data-act="del">${I_DEL}Xoá</button>` : can ? '<button class="linkbtn" data-act="edittask">' + EDIT + 'Sửa</button>' : ''}</div>`;
-  const talk = `<section class="sec"><h3>Trao đổi</h3>${t.comments.map(c => `<div class="cmt"><b>${esc(person(c.who).name)}</b> <small>${esc(c.at)}</small><p>${rich(c.text)}</p></div>`).join('')}
+  const talk = `<section class="sec"><h3>Trao đổi</h3>${t.comments.map(c => `<div class="cmt ${c.who === S.me ? 'mine' : ''}"><b>${esc(person(c.who).name)}</b> <small>${esc(c.at)}</small><p>${rich(c.text)}</p></div>`).join('')}
       <div class="addrow"><input type="text" id="cm-text" placeholder="Viết trao đổi" aria-label="Viết trao đổi"><button class="btn ghost" data-act="addcmt">Gửi</button></div></section>
-    ${t.history.length ? `<section class="sec"><h3>Lịch sử</h3><div class="hist">${t.history.map(h => `<div>${esc(h.at)} · ${esc(person(h.who).name)} · ${esc(h.text)}</div>`).join('')}</div></section>` : ''}`;
-  if (!edit) { const p = proj(t.projectId), due = dueLabel(t); return `${head}
+    ${t.history.length ? `<details class="hbox" ${S.sheet.hist ? 'open' : ''}><summary>Lịch sử · ${t.history.length}</summary><div class="hist">${t.history.map(h => `<div>${esc(h.at)} · ${esc(person(h.who).name)} · ${esc(h.text)}</div>`).join('')}</div></details>` : ''}`;
+  const flow = t.assigner === 'me' ? ['todo', 'doing', 'done'] : ['todo', 'doing', 'review', 'done'], at = t.status === 'fix' ? 1 : flow.indexOf(t.status);
+  const steps = `<ol class="steps" aria-label="Tiến độ">${flow.map((id, i) => `<li class="${i < at ? 'past' : i === at ? 'on' + (t.status === 'fix' ? ' bad' : '') : ''}">${i === at ? st(t.status).name : st(id).name}</li>`).join('')}</ol>`;
+  if (!edit) { const p = proj(t.projectId), due = dueLabel(t); return `<div class="tcols"><div class="tmain">${head}
+    ${steps}
     <h2 class="vttl">${esc(t.title)}</h2>
-    ${p || due || t.urgent ? `<div class="meta">${p ? `<span><span class="dot" style="background:${p.color}"></span> ${esc(p.name)}</span>` : ''}${due ? `<span class="${overdue(t) ? 'od' : ''}">${due}</span>` : ''}${t.urgent ? '<span class="tag" style="--c:#D70015">Gấp</span>' : ''}</div>` : ''}
+    ${p || due || t.urgent ? `<div class="meta mchips">${p ? `<span><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</span>` : ''}${due ? `<span class="${overdue(t) ? 'od' : ''}"><svg viewBox="0 0 16 16"><path d="M2.5 4h11v9.5h-11zM2.5 7h11M5.5 2.5v3M10.5 2.5v3"/></svg>${due}</span>` : ''}${t.urgent ? '<span class="tag" style="--c:#D70015">Gấp</span>' : ''}</div>` : ''}
     ${t.body ? `<div class="vtext vbody">${rich(t.body)}</div>` : ''}
     ${t.result ? `<section class="sec"><h3>Kết quả</h3><div class="vtext vresult">${rich(t.result)}</div></section>` : ''}
     ${t.note ? `<section class="sec"><h3>Lưu ý</h3><p class="vtext note">${rich(t.note)}</p></section>` : ''}
     ${t.links.length ? `<section class="sec"><h3>Link</h3><div class="lcards">${t.links.map(l => `<a class="lcard" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" title="${esc(l.url)}">${LINK}<span><b>${esc(linkNote(l) || shortUrl(l.url).replace(/^[^/]*\/(…\/)?(?=.)/, ''))}</b><small>${esc(hostOf(l.url))}</small></span></a>`).join('')}</div></section>` : ''}
-    ${talk}
-    ${submit ? `<div class="acts big rform"><textarea id="rs-text" rows="3" placeholder="Link file kết quả, ghi chú" aria-label="Kết quả">${esc(t.result)}</textarea><div><button class="btn ghost" data-act="cancelsubmit">Huỷ</button><button class="btn" data-act="dosubmit">Gửi duyệt</button></div></div>` : acts ? `<div class="acts big">${acts}</div>` : ''}`; }
+    ${submit ? `<div class="acts big rform"><textarea id="rs-text" rows="3" placeholder="Link file kết quả, ghi chú" aria-label="Kết quả">${esc(t.result)}</textarea><div><button class="btn ghost" data-act="cancelsubmit">Huỷ</button><button class="btn" data-act="dosubmit">Gửi duyệt</button></div></div>` : acts ? `<div class="acts big">${acts}</div>` : ''}</div>
+    <aside class="tside">${talk}</aside></div>`; }
   return `${head}
     <input type="text" class="ttl" data-f="title" value="${esc(t.title)}" placeholder="Tên task" aria-label="Tên task" ${dis}>
     ${tplSelect('task', can && !t.title.trim())}
@@ -991,6 +1026,7 @@ document.addEventListener('click', e => {
   else if (a === 'delplink' && cp) { cp.links = cp.links.filter(l => l.id !== id); saveP(cp); renderMain(); }
 });
 
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.hbox') && S.sheet) S.sheet.hist = e.target.open; }, true);
 document.addEventListener('input', e => {
   const el = e.target, cur = curTask(), sp = S.sheet && S.sheet.kind === 'project' ? proj(S.sheet.id) : null;
   if (el.dataset.filter === 'q') { S.filter.q = el.value; renderBody(); }
