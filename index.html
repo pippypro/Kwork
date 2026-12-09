@@ -98,6 +98,18 @@ main { padding-top: 20px; padding-bottom: 110px; }
 @media (max-width: 600px) { .sum div { padding: 10px 12px; } .sum b { font-size: 20px; } }
 .row.done .rtt { color: var(--ink2); text-decoration: line-through; }
 .rm { font-size: 12px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm > span:not(:empty) + span:not(:empty)::before, .rm > .rp:not(:empty) + .ra:empty + .rd:not(:empty)::before { content: ' · '; white-space: pre; color: var(--ink2); }
+/* Ô nhóm đủ rộng thì dòng task trải thành các cột như bảng: tên, project, người giao, hạn, nút. */
+.tile { container-type: inline-size; }
+@container (min-width: 780px) {
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 180px 150px 130px 108px; column-gap: 16px; padding: 8px 0; }
+  .row .rmain, .row .rm { display: contents; }
+  .row .rm > span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .rm > span::before { content: none !important; }
+  .row .next { justify-self: end; grid-column: 5; }
+}
+.today2 { display: flex; gap: 12px; align-items: flex-start; } .today2 > .stack { flex: 1 1 0; min-width: 0; } .today2 > .stack:empty { display: none; }
+@media (max-width: 1000px) { .today2 { flex-direction: column; align-items: stretch; } .today2 > .stack { flex: none; } }
 .od { color: var(--over); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
 .tag { flex: none; font-size: 11px; font-weight: 600; letter-spacing: 0; padding: 2px 8px; border-radius: var(--r-pill); white-space: nowrap; background: color-mix(in srgb, var(--c) var(--tag-a), transparent); color: color-mix(in srgb, var(--c) var(--tag-t), var(--ink)); }
@@ -600,7 +612,7 @@ function row(t, drag) {
   const p = proj(t.projectId);
   return `<div class="row ${closed(t) ? 'done' : ''}" ${drag && canMove(t) ? 'draggable="true"' : ''} data-act="open" data-id="${t.id}" role="button" tabindex="0">
     <div class="rmain"><div class="rt">${t.urgent ? '<span class="urg">Gấp</span>' : ''}<span class="rtt">${esc(t.title) || 'Chưa đặt tên'}</span>${stTag(t.status)}</div>
-    <div class="rm">${p ? `<span class="dot" style="background:${p.color}"></span>${esc(p.name)} · ` : ''}${esc(person(t.assigner).name)}${t.status === 'done' && t.doneAt ? ' · Hoàn thành ' + dm(t.doneAt) : t.due ? ` · <span class="${overdue(t) ? 'od' : ''}">${dueLabel(t)}</span>` : ''}</div></div>
+    <div class="rm"><span class="rp">${p ? `<span class="dot" style="background:${p.color}"></span>${esc(p.name)}` : ''}</span><span class="ra">${esc(person(t.assigner).name)}</span><span class="rd ${overdue(t) ? 'od' : ''}">${t.status === 'done' && t.doneAt ? 'Hoàn thành ' + dm(t.doneAt) : t.due ? dueLabel(t) : ''}</span></div></div>
     ${nextBtn(t)}</div>`;
 }
 /* Nút bước kế tiếp trên dòng: việc của chính tôi thì hoàn thành luôn; việc người khác giao đi qua Bắt đầu rồi Gửi duyệt. */
@@ -623,11 +635,12 @@ function viewToday() {
     const wk = day(7);
     const cnt = f => open.filter(f).length, od = cnt(overdue);
     html = `<div class="sum"><div><b>${cnt(t => t.due === TODAY)}</b><span>Hôm nay</span></div><div class="${od ? 'od' : ''}"><b>${od}</b><span>Quá hạn</span></div><div><b>${cnt(t => t.status === 'fix')}</b><span>Cần sửa</span></div><div><b>${cnt(t => t.status === 'review')}</b><span>Chờ duyệt</span></div></div>
-    <div class="quick"><input type="text" id="quick" placeholder="Thêm nhanh task" aria-label="Thêm nhanh task"></div><div class="stack">` +
+    <div class="quick"><input type="text" id="quick" placeholder="Thêm nhanh task" aria-label="Thêm nhanh task"></div><div class="today2"><div class="stack">` +
       group('Cần sửa', open.filter(t => t.status === 'fix')) +
       group('Quá hạn', open.filter(t => t.status !== 'fix' && overdue(t)), 'od') +
-      group('Hôm nay', open.filter(t => t.status !== 'fix' && t.due === TODAY)) +
-      group('7 ngày tới', open.filter(t => t.status !== 'fix' && t.due > TODAY && t.due <= wk)) + '</div>';
+      group('Hôm nay', open.filter(t => t.status !== 'fix' && t.due === TODAY)) + '</div><div class="stack">' +
+      group('7 ngày tới', open.filter(t => t.status !== 'fix' && t.due > TODAY && t.due <= wk)) +
+      group('Chưa có hạn', open.filter(t => t.status !== 'fix' && !t.due)) + '</div></div>';
   } else {
     const mine = S.tasks.filter(t => t.assigner === S.me);
     html = `<div class="sum"><div><b>${mine.filter(t => t.status === 'review').length}</b><span>Chờ tôi duyệt</span></div><div><b>${mine.filter(t => !closed(t) && t.status !== 'review').length}</b><span>Đang thực hiện</span></div><div class="${mine.some(overdue) ? 'od' : ''}"><b>${mine.filter(overdue).length}</b><span>Quá hạn</span></div><div><b>${mine.filter(closed).length}</b><span>Hoàn thành</span></div></div>` +
