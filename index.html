@@ -113,6 +113,13 @@ main { padding-top: 20px; padding-bottom: 110px; }
   .row .rm > span::before { content: none !important; }
   .row .next { justify-self: end; grid-column: 5; }
 }
+.row.haslinks { flex-wrap: wrap; row-gap: 6px; }
+.rlinks { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.rlink { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; max-width: 280px; padding: 0 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--link); font-size: 12px; font-weight: 500; text-decoration: none; }
+.rlink:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.rlink span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rlink svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@container (min-width: 780px) { .row .rlinks { grid-column: 1 / -1; margin: 4px 0 2px; } }
 .today2 { display: flex; gap: 12px; align-items: flex-start; } .today2 > .stack { flex: 1 1 0; min-width: 0; } .today2 > .stack:empty { display: none; }
 @media (max-width: 1000px) { .today2 { flex-direction: column; align-items: stretch; } .today2 > .stack { flex: none; } }
 .od { color: var(--over); }
@@ -614,11 +621,19 @@ const canSt = (t, to) => me().owner || (t.assigner === S.me && t.status === 'rev
 const addDays = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() + n); return iso(x); };
 
 function row(t, drag) {
-  const p = proj(t.projectId);
-  return `<div class="row ${closed(t) ? 'done' : ''}" ${drag && canMove(t) ? 'draggable="true"' : ''} data-act="open" data-id="${t.id}" role="button" tabindex="0">
+  const p = proj(t.projectId), ls = doneLinks(t);
+  return `<div class="row ${closed(t) ? 'done' : ''} ${ls.length ? 'haslinks' : ''}" ${drag && canMove(t) ? 'draggable="true"' : ''} data-act="open" data-id="${t.id}" role="button" tabindex="0">
     <div class="rmain"><div class="rt">${t.urgent ? '<span class="urg">Gấp</span>' : ''}<span class="rtt">${esc(t.title) || 'Chưa đặt tên'}</span>${stTag(t.status)}</div>
     <div class="rm"><span class="rp">${p ? `<span class="dot" style="background:${p.color}"></span>${esc(p.name)}` : ''}</span><span class="ra">${esc(person(t.assigner).name)}</span><span class="rd ${overdue(t) ? 'od' : ''}">${t.status === 'done' && t.doneAt ? 'Hoàn thành ' + dm(t.doneAt) : t.due ? dueLabel(t) : ''}</span></div></div>
-    ${nextBtn(t)}</div>`;
+    ${nextBtn(t)}${ls.length ? `<div class="rlinks">${ls.map(l => `<a class="rlink" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}">${l.res ? I_OK : LINK}<span>${esc(l.note || shortUrl(l.url))}</span></a>`).join('')}</div>` : ''}</div>`;
+}
+/* Link hiện ngay trên dòng task đã hoàn thành: chỉ các link trong phần Kết quả. */
+function doneLinks(t) {
+  if (t.status !== 'done') return [];
+  const seen = new Set(), out = [];
+  const add = (url, note, res) => { if (safeUrl(url) && !seen.has(url)) { seen.add(url); out.push({ url, note, res }); } };
+  (String(t.result || '').match(/https?:\/\/[^\s<>"']+/gi) || []).forEach(m => add(m.replace(/[.,;:!?)\]]+$/, ''), '', true));
+  return out;
 }
 /* Nút bước kế tiếp trên dòng: việc của chính tôi thì hoàn thành luôn; việc người khác giao đi qua Bắt đầu rồi Gửi duyệt. */
 function nextBtn(t) {
@@ -1038,6 +1053,7 @@ function addLink(t) {
 function addComment(t) { const i = document.getElementById('cm-text'), v = i.value.trim(); if (v) { t.comments.push({ who: S.me, at: stamp(), ts: Date.now(), text: v }); saveT(t); renderSheet(); } }
 
 document.addEventListener('click', e => {
+  if (e.target.closest('.rlink')) return;
   const el = e.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, id = el.dataset.id, cur = curTask(), cp = proj(S.openProject);
   if (a === 'login') login();
