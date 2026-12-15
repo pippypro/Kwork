@@ -92,7 +92,11 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .chk.on::after { content: ""; width: 9px; height: 5px; border: solid var(--on-accent); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px,-1px); }
 .rmain { flex: 1; min-width: 0; }
 .rt { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.rtt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .rt .tag, .rt .urg { flex: none; }
+.rtt { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .rt .tag, .rt .urg { flex: none; }
+.rt .tag { min-width: 76px; text-align: center; } .rt .urg { margin-right: 0; }
+.tick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #1E8E3E; color: #fff; }
+.tick svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.av { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--c); color: #fff; font-size: 10px; font-weight: 600; vertical-align: middle; }
 .next { flex: none; min-height: 32px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--accent); color: var(--link); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .next:hover { background: var(--accent); color: var(--on-accent); }
 .sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -101,25 +105,28 @@ main { padding-top: 20px; padding-bottom: 110px; }
 .sum span { font-size: 12px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .sum .od b { color: var(--over); }
 @media (max-width: 600px) { .sum div { padding: 10px 12px; } .sum b { font-size: 20px; } }
-.row.done .rtt { color: var(--ink2); text-decoration: line-through; }
 .rm { font-size: 12px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rm > span:not(:empty) + span:not(:empty)::before, .rm > .rp:not(:empty) + .ra:empty + .rd:not(:empty)::before { content: ' · '; white-space: pre; color: var(--ink2); }
-/* Ô nhóm đủ rộng thì dòng task trải thành các cột như bảng: tên, project, người giao, hạn, nút. */
+/* Ô nhóm đủ rộng thì dòng task trải thành các cột như bảng: nhãn + tên + link kết quả, project, người giao, hạn, nút. */
 .tile { container-type: inline-size; }
 @container (min-width: 780px) {
-  .row { display: grid; grid-template-columns: minmax(0, 1fr) 180px 150px 130px 108px; column-gap: 16px; padding: 8px 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 22px 104px 108px; column-gap: 14px; padding: 8px 0; }
+  /* Dòng không có nút thì bỏ cột nút, dồn project, người giao, ngày sát mép phải; dòng đã xong chỉ còn ngày ngắn. */
+  .row:not(:has(.next)) { grid-template-columns: minmax(0, 1fr) 140px 22px 104px; }
+  .row.done:not(:has(.next)) { grid-template-columns: minmax(0, 1fr) 140px 22px 44px; }
+  .row.done .rd { text-align: right; }
   .row .rmain, .row .rm { display: contents; }
   .row .rm > span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .rm > span::before { content: none !important; }
   .row .next { justify-self: end; grid-column: 5; }
+  .row .av { width: 22px; height: 22px; font-size: 11px; }
 }
-.row.haslinks { flex-wrap: wrap; row-gap: 6px; }
-.rlinks { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.rlink { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; max-width: 280px; padding: 0 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--link); font-size: 12px; font-weight: 500; text-decoration: none; }
+.rlinks { display: flex; gap: 6px; flex: 0 20 auto; min-width: 0; overflow: hidden; }
+.row.done .rtt { min-width: 72px; }
+.rlink { display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; min-width: 34px; min-height: 24px; max-width: 260px; padding: 0 9px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--link); font-size: 12px; font-weight: 500; text-decoration: none; }
 .rlink:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .rlink span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .rlink svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-@container (min-width: 780px) { .row .rlinks { grid-column: 1 / -1; margin: 4px 0 2px; } }
 .today2 { display: flex; gap: 12px; align-items: flex-start; } .today2 > .stack { flex: 1 1 0; min-width: 0; } .today2 > .stack:empty { display: none; }
 @media (max-width: 1000px) { .today2 { flex-direction: column; align-items: stretch; } .today2 > .stack { flex: none; } }
 .od { color: var(--over); }
@@ -361,7 +368,7 @@ function rich(text) {
 
 const STATUS = [
   { id: 'todo', name: 'Nhận việc', c: '#0071E3' },
-  { id: 'doing', name: 'Đang làm', c: '#F08A00' }, { id: 'review', name: 'Chờ duyệt', c: '#8E44C9' },
+  { id: 'doing', name: 'Đang làm', c: '#F08A00' },
   { id: 'fix', name: 'Cần sửa', c: '#D70015' }, { id: 'done', name: 'Hoàn thành', c: '#1E8E3E' }];
 /* Link của task: { id, url, note }. Dữ liệu cũ có label thì hiện label như ghi chú. */
 const linkNote = l => l.note || l.label || '';
@@ -398,7 +405,7 @@ function demo() {
   T({ title: 'Event banner 544x284 cổ vũ Chung Kết', projectId: 'u442', due: day(1), assigner: 'p1', status: 'todo', urgent: true, note: '544x284, dưới 200KB', body: 'Text: Cổ vũ Việt Nam tại Chung Kết Tổng\nẢnh: 3 tuyển thủ' });
   T({ title: 'Localize ảnh và banner bài 16 đội tuyển', projectId: 'u442', due: day(4), assigner: 'p2', status: 'todo', links: [{ id: uid(), note: 'Bài gốc', url: 'https://example.com/16-doi' }] });
   T({ title: 'Ingame banner sự kiện web tháng 12', projectId: 'u442', due: day(6), assigner: 'p1', status: 'todo', note: '2 cỡ như mọi khi', links: [{ id: uid(), note: 'Mẫu của Hàn, làm theo bố cục này', url: 'https://example.com/mau' }] });
-  T({ title: 'Thumbnail POV Team Việt Nam', projectId: 'pas', due: day(-2), assigner: 'p2', status: 'review', comments: [{ who: 'me', at: stamp(), text: 'Đã gửi bản 1, anh xem giúp.' }] });
+  T({ title: 'Thumbnail POV Team Việt Nam', projectId: 'pas', due: day(-2), assigner: 'p2', status: 'done', doneAt: day(-2), result: 'Bản 1: https://drive.google.com/file/d/1AbC/view', comments: [{ who: 'me', at: stamp(), text: 'Đã gửi bản 1, anh xem giúp.' }] });
   T({ title: 'Mẫu Quote 4 tuyển thủ', projectId: 'pas', due: day(2), assigner: 'p2', status: 'fix', body: 'Chọn mỗi người 1 câu trong video phỏng vấn.\nDùng ảnh mới trong Media Day.', comments: [{ who: 'p2', at: stamp(), text: 'Sửa giúp ngày giờ thành 18:00 nhé.' }] });
   T({ title: 'Video recap ngày 1', projectId: 'pas', due: day(9), assigner: 'p2', status: 'todo' });
   T({ title: 'Ảnh MVP bình chọn', projectId: 'pas', due: day(-5), assigner: 'p2', status: 'done', doneAt: day(-5) });
@@ -449,7 +456,10 @@ function listen(col) {
       seen[d.id] = 1;
       const local = S[key].find(x => x.id === d.id);
       /* mục đang sửa dở trên máy này thì giữ bản trên máy, để chữ đang gõ không bị bản cũ ghi đè */
-      list.push(Store.dirty[path] && local ? local : Object.assign(defaults(), d.data(), { id: d.id }));
+      const item = Store.dirty[path] && local ? local : Object.assign(defaults(), d.data(), { id: d.id });
+      /* task cũ còn ở Chờ duyệt (bước này đã bỏ): coi như đã hoàn thành */
+      if (col === 'tasks' && item.status === 'review') item.status = 'done';
+      list.push(item);
     });
     S[key].forEach(x => { const path = col + '/' + x.id; if (!seen[x.id] && (Store.drafts[path] || Store.dirty[path])) list.push(x); });
     S[key] = col === 'people' ? [OWNER].concat(list) : list;
@@ -616,16 +626,24 @@ const dm = d => d.slice(8) + '/' + d.slice(5, 7);
 const defDue = () => new Date().getHours() >= 17 ? day(1) : TODAY;
 function setDue(t, v) { if (t.due === v) return; log(t, 'Đổi hạn sang ' + (v ? dm(v) : 'không hạn')); t.due = v; saveT(t); }
 const canMove = t => me().owner || t.assigner === S.me;
-/* Người giao chỉ đổi được trạng thái task mình giao, từ Chờ duyệt sang Hoàn thành hoặc Cần sửa. */
-const canSt = (t, to) => me().owner || (t.assigner === S.me && t.status === 'review' && (to === 'done' || to === 'fix'));
+/* Người giao chỉ đổi được trạng thái task mình giao, từ Hoàn thành sang Cần sửa. */
+const canSt = (t, to) => me().owner || (t.assigner === S.me && t.status === 'done' && to === 'fix');
 const addDays = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() + n); return iso(x); };
 
 function row(t, drag) {
-  const p = proj(t.projectId), ls = doneLinks(t);
-  return `<div class="row ${closed(t) ? 'done' : ''} ${ls.length ? 'haslinks' : ''}" ${drag && canMove(t) ? 'draggable="true"' : ''} data-act="open" data-id="${t.id}" role="button" tabindex="0">
-    <div class="rmain"><div class="rt">${t.urgent ? '<span class="urg">Gấp</span>' : ''}<span class="rtt">${esc(t.title) || 'Chưa đặt tên'}</span>${stTag(t.status)}</div>
-    <div class="rm"><span class="rp">${p ? `<span class="dot" style="background:${p.color}"></span>${esc(p.name)}` : ''}</span><span class="ra">${esc(person(t.assigner).name)}</span><span class="rd ${overdue(t) ? 'od' : ''}">${t.status === 'done' && t.doneAt ? 'Hoàn thành ' + dm(t.doneAt) : t.due ? dueLabel(t) : ''}</span></div></div>
-    ${nextBtn(t)}${ls.length ? `<div class="rlinks">${ls.map(l => `<a class="rlink" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}">${l.res ? I_OK : LINK}<span>${esc(l.note || shortUrl(l.url))}</span></a>`).join('')}</div>` : ''}</div>`;
+  const p = proj(t.projectId), ls = doneLinks(t), who = person(t.assigner);
+  return `<div class="row ${closed(t) ? 'done' : ''}" ${drag && canMove(t) ? 'draggable="true"' : ''} data-act="open" data-id="${t.id}" role="button" tabindex="0">
+    <div class="rmain"><div class="rt">${closed(t) ? `<span class="tick" title="Hoàn thành" aria-label="Hoàn thành">${I_OK}</span>` : stTag(t.status)}${t.urgent ? '<span class="urg">Gấp</span>' : ''}<span class="rtt">${esc(t.title) || 'Chưa đặt tên'}</span>${ls.length ? `<span class="rlinks">${ls.map(l => `<a class="rlink" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}">${LINK}<span>${esc(shortUrl(l.url))}</span></a>`).join('')}</span>` : ''}</div>
+    <div class="rm"><span class="rp">${p ? `<span class="dot" style="background:${p.color}"></span>${esc(p.name)}` : ''}</span><span class="ra">${avatar(t.assigner)}</span><span class="rd ${overdue(t) ? 'od' : ''}">${t.status === 'done' ? (t.doneAt ? dm(t.doneAt) : '') : t.due ? dueLabel(t) : ''}</span></div></div>
+    ${nextBtn(t)}</div>`;
+}
+/* Người giao hiện thành ô tròn màu có chữ cái đầu của tên gọi; rê chuột thấy tên đầy đủ. */
+const AV_COLORS = ['#0071E3', '#F08A00', '#1E8E3E', '#8E44C9', '#D70015', '#0A9AA6', '#B8690A'];
+function avatar(id) {
+  const name = person(id).name || '?', word = name.trim().split(/\s+/).pop() || '?';
+  let h = S.people.findIndex(x => x.id === id);
+  if (h < 0) { h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; }
+  return `<span class="av" style="--c:${AV_COLORS[h % AV_COLORS.length]}" title="${esc(name)}" aria-label="${esc(name)}">${esc(word[0].toUpperCase())}</span>`;
 }
 /* Link hiện ngay trên dòng task đã hoàn thành: chỉ các link trong phần Kết quả. */
 function doneLinks(t) {
@@ -635,13 +653,12 @@ function doneLinks(t) {
   (String(t.result || '').match(/https?:\/\/[^\s<>"']+/gi) || []).forEach(m => add(m.replace(/[.,;:!?)\]]+$/, ''), '', true));
   return out;
 }
-/* Nút bước kế tiếp trên dòng: việc của chính tôi thì hoàn thành luôn; việc người khác giao đi qua Bắt đầu rồi Gửi duyệt. */
+/* Nút bước kế tiếp trên dòng: việc của chính tôi thì hoàn thành luôn; việc người khác giao đi qua Bắt đầu rồi Gửi kết quả. */
 function nextBtn(t) {
   const b = (act, label, st) => `<button class="next" data-act="${act}" data-id="${t.id}" ${st ? `data-st="${st}"` : ''}>${label}</button>`;
-  if (!me().owner) return t.assigner === S.me && t.status === 'review' ? b('open', 'Duyệt') : '';
-  if (t.status === 'done' || t.status === 'review') return '';
+  if (!me().owner || t.status === 'done') return '';
   if (t.assigner === 'me') return b('rownext', 'Hoàn thành', 'done');
-  return t.status === 'doing' ? b('rowsubmit', 'Gửi duyệt') : b('rownext', 'Bắt đầu', 'doing');
+  return t.status === 'doing' ? b('rowsubmit', 'Gửi kết quả') : b('rownext', 'Bắt đầu', 'doing');
 }
 function group(title, list, cls, sorter, drag) {
   if (!list.length) return '';
@@ -654,7 +671,7 @@ function viewToday() {
   if (me().owner) {
     const wk = day(7);
     const cnt = f => open.filter(f).length, od = cnt(overdue);
-    html = `<div class="sum"><div><b>${cnt(t => t.due === TODAY)}</b><span>Hôm nay</span></div><div class="${od ? 'od' : ''}"><b>${od}</b><span>Quá hạn</span></div><div><b>${cnt(t => t.status === 'fix')}</b><span>Cần sửa</span></div><div><b>${cnt(t => t.status === 'review')}</b><span>Chờ duyệt</span></div></div>
+    html = `<div class="sum"><div><b>${cnt(t => t.due === TODAY)}</b><span>Hôm nay</span></div><div class="${od ? 'od' : ''}"><b>${od}</b><span>Quá hạn</span></div><div><b>${cnt(t => t.status === 'fix')}</b><span>Cần sửa</span></div><div><b>${cnt(t => t.status === 'doing')}</b><span>Đang làm</span></div></div>
     <div class="quick"><input type="text" id="quick" placeholder="Thêm nhanh task" aria-label="Thêm nhanh task"></div><div class="today2"><div class="stack">` +
       group('Cần sửa', open.filter(t => t.status === 'fix')) +
       group('Quá hạn', open.filter(t => t.status !== 'fix' && overdue(t)), 'od') +
@@ -663,9 +680,8 @@ function viewToday() {
       group('Chưa có hạn', open.filter(t => t.status !== 'fix' && !t.due)) + '</div></div>';
   } else {
     const mine = S.tasks.filter(t => t.assigner === S.me);
-    html = `<div class="sum"><div><b>${mine.filter(t => t.status === 'review').length}</b><span>Chờ tôi duyệt</span></div><div><b>${mine.filter(t => !closed(t) && t.status !== 'review').length}</b><span>Đang thực hiện</span></div><div class="${mine.some(overdue) ? 'od' : ''}"><b>${mine.filter(overdue).length}</b><span>Quá hạn</span></div><div><b>${mine.filter(closed).length}</b><span>Hoàn thành</span></div></div>` +
-      '<div class="stack">' + group('Chờ tôi duyệt', mine.filter(t => t.status === 'review')) +
-      group('Đang thực hiện', mine.filter(t => !closed(t) && t.status !== 'review')) +
+    html = `<div class="sum"><div><b>${mine.filter(t => !closed(t)).length}</b><span>Đang thực hiện</span></div><div class="${mine.some(overdue) ? 'od' : ''}"><b>${mine.filter(overdue).length}</b><span>Quá hạn</span></div><div><b>${mine.filter(t => t.status === 'fix').length}</b><span>Cần sửa</span></div><div><b>${mine.filter(closed).length}</b><span>Hoàn thành</span></div></div>` +
+      '<div class="stack">' + group('Đang thực hiện', mine.filter(t => !closed(t))) +
       group('Đã hoàn thành', mine.filter(t => t.status === 'done'), '', byDone) + '</div>';
   }
   const d = new Date();
@@ -760,16 +776,15 @@ function sheetTask(t) {
   const owner = me().owner, can = owner || t.assigner === S.me, dis = can ? '' : 'disabled', edit = can && S.sheet.edit;
   let acts = '';
   if (owner && (t.status === 'todo' || t.status === 'fix')) acts = `<button class="btn" data-act="setst" data-st="doing">Bắt đầu làm</button>`;
-  else if (owner && t.status === 'doing') acts = t.assigner === 'me' ? `<button class="btn" data-act="setst" data-st="done">Hoàn thành</button>` : `<button class="btn" data-act="asksubmit">Gửi duyệt</button>`;
-  else if (owner && t.status === 'review') acts = `<button class="btn ghost" data-act="setst" data-st="doing">Rút lại gửi duyệt</button>`;
+  else if (owner && t.status === 'doing') acts = t.assigner === 'me' ? `<button class="btn" data-act="setst" data-st="done">Hoàn thành</button>` : `<button class="btn" data-act="asksubmit">Gửi kết quả</button>`;
   else if (owner && t.status === 'done') acts = `<button class="btn ghost" data-act="setst" data-st="doing">Mở lại</button>`;
-  else if (!owner && t.assigner === S.me && t.status === 'review') acts = `<button class="btn" data-act="setst" data-st="done">Duyệt hoàn thành</button><button class="btn ghost" data-act="setst" data-st="fix">Yêu cầu sửa</button>`;
+  else if (!owner && t.assigner === S.me && t.status === 'done') acts = `<button class="btn ghost" data-act="setst" data-st="fix">Yêu cầu sửa</button>`;
   const submit = owner && S.sheet.submit && t.status === 'doing';
   const head = `<div class="sh"><button class="iconbtn" data-act="close" aria-label="Đóng">${X}</button>${stTag(t.status)}${t.assigner !== S.me ? `<small class="sub by">${esc(person(t.assigner).name)} giao</small>` : ''}<span class="spacer"></span>${edit ? `<button class="linkbtn" data-act="savetpl" aria-label="Lưu làm mẫu">${S.flash ? I_OK + '<span class="lbl">Đã lưu mẫu</span>' : I_SAVE + '<span class="lbl">Lưu làm mẫu</span>'}</button><button class="linkbtn danger" data-act="del">${I_DEL}Xoá</button>` : can ? '<button class="linkbtn" data-act="edittask">' + EDIT + 'Sửa</button>' : ''}</div>`;
   const talk = `<section class="sec"><h3>Trao đổi</h3>${t.comments.map(c => `<div class="cmt ${c.who === S.me ? 'mine' : ''}"><b>${esc(person(c.who).name)}</b> <small>${esc(c.at)}</small><p>${rich(c.text)}</p></div>`).join('')}
       <div class="addrow"><input type="text" id="cm-text" placeholder="Viết trao đổi" aria-label="Viết trao đổi"><button class="btn ghost" data-act="addcmt">Gửi</button></div></section>
     ${t.history.length ? `<details class="hbox" ${S.sheet.hist ? 'open' : ''}><summary>Lịch sử · ${t.history.length}</summary><div class="hist">${t.history.map(h => `<div>${esc(h.at)} · ${esc(person(h.who).name)} · ${esc(h.text)}</div>`).join('')}</div></details>` : ''}`;
-  const flow = t.assigner === 'me' ? ['todo', 'doing', 'done'] : ['todo', 'doing', 'review', 'done'], at = t.status === 'fix' ? 1 : flow.indexOf(t.status);
+  const flow = ['todo', 'doing', 'done'], at = t.status === 'fix' ? 1 : flow.indexOf(t.status);
   const steps = `<ol class="steps" aria-label="Tiến độ">${flow.map((id, i) => `<li class="${i < at ? 'past' : i === at ? 'on' + (t.status === 'fix' ? ' bad' : '') : ''}">${i === at ? st(t.status).name : st(id).name}</li>`).join('')}</ol>`;
   if (!edit) { const p = proj(t.projectId), due = dueLabel(t); return `<div class="tcols"><div class="tmain">${head}
     ${steps}
@@ -779,7 +794,7 @@ function sheetTask(t) {
     ${t.result ? `<section class="sec"><h3>Kết quả</h3><div class="vtext vresult">${rich(t.result)}</div></section>` : ''}
     ${t.note ? `<section class="sec"><h3>Lưu ý</h3><p class="vtext note">${rich(t.note)}</p></section>` : ''}
     ${t.links.length ? `<section class="sec"><h3>Link</h3><div class="lcards">${t.links.map(l => `<a class="lcard" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" title="${esc(l.url)}">${LINK}<span><b>${esc(linkNote(l) || shortUrl(l.url).replace(/^[^/]*\/(…\/)?(?=.)/, ''))}</b><small>${esc(hostOf(l.url))}</small></span></a>`).join('')}</div></section>` : ''}
-    ${submit ? `<div class="acts big rform"><textarea id="rs-text" rows="3" placeholder="Link file kết quả, ghi chú" aria-label="Kết quả">${esc(t.result)}</textarea><div><button class="btn ghost" data-act="cancelsubmit">Huỷ</button><button class="btn" data-act="dosubmit">Gửi duyệt</button></div></div>` : acts ? `<div class="acts big">${acts}</div>` : ''}</div>
+    ${submit ? `<div class="acts big rform"><textarea id="rs-text" rows="3" placeholder="Link file kết quả, ghi chú" aria-label="Kết quả">${esc(t.result)}</textarea><div><button class="btn ghost" data-act="cancelsubmit">Huỷ</button><button class="btn" data-act="dosubmit">Gửi</button></div></div>` : acts ? `<div class="acts big">${acts}</div>` : ''}</div>
     <aside class="tside">${talk}</aside></div>`; }
   return `${head}
     <input type="text" class="ttl" data-f="title" value="${esc(t.title)}" placeholder="Tên task" aria-label="Tên task" ${dis}>
@@ -982,7 +997,7 @@ function sheetData() {
 
 const VIEWFN = { 'hom-nay': viewToday, 'danh-sach': viewList, 'kanban': viewKanban, 'lich': viewCal, 'project': viewProjects };
 function renderNav() {
-  const n = S.tasks.filter(t => me().owner ? t.status === 'fix' : (t.assigner === S.me && t.status === 'review')).length;
+  const n = S.tasks.filter(t => me().owner && t.status === 'fix').length;
   const html = VIEWS.map(([id, name]) => `<button data-act="view" data-view="${id}" ${S.view === id ? 'aria-current="page"' : ''}>${name}${id === 'hom-nay' && n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
   document.getElementById('tabs').innerHTML = html; document.getElementById('btabs').innerHTML = html;
   const r = document.getElementById('role');
@@ -1085,7 +1100,7 @@ document.addEventListener('click', e => {
   else if (a === 'setst' && cur) { changeSt(cur, el.dataset.st); render(); }
   else if (a === 'asksubmit' && cur) { S.sheet.submit = true; renderSheet(); const i = document.getElementById('rs-text'); if (i) i.focus(); }
   else if (a === 'cancelsubmit') { S.sheet.submit = false; renderSheet(); }
-  else if (a === 'dosubmit' && cur) { cur.result = document.getElementById('rs-text').value.trim(); S.sheet.submit = false; changeSt(cur, 'review'); render(); }
+  else if (a === 'dosubmit' && cur) { cur.result = document.getElementById('rs-text').value.trim(); S.sheet.submit = false; changeSt(cur, 'done'); render(); }
   else if (a === 'undo') { const u = S.undo, t = u && task(u.id); S.undo = null; toast(''); if (t && canSt(t, u.prev)) setStatus(t, u.prev); render(); }
   else if (a === 'showdone') { S.showDone = !S.showDone; renderMain(); }
   else if (a === 'addlink' && cur) addLink(cur);
